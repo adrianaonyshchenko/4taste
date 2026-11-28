@@ -202,6 +202,8 @@ namespace FourTaste.Infrastructure.Data
                     ");
                     this.Database.ExecuteSqlRaw(@"CREATE UNIQUE INDEX IF NOT EXISTS ""IX_RecipeShareGrants_Token"" ON ""RecipeShareGrants"" (""Token"");");
                     this.Database.ExecuteSqlRaw(@"CREATE INDEX IF NOT EXISTS ""IX_RecipeShareGrants_RecipeId"" ON ""RecipeShareGrants"" (""RecipeId"");");
+                    this.Database.ExecuteSqlRaw(@"ALTER TABLE IF EXISTS ""ShoppingListItems"" ADD COLUMN IF NOT EXISTS ""CheckedByUserId"" INTEGER NULL;");
+                    this.Database.ExecuteSqlRaw(@"ALTER TABLE IF EXISTS ""ShoppingListItems"" ADD COLUMN IF NOT EXISTS ""CheckedByName"" TEXT NULL;");
                 }
 
                 isDatabaseInitialized = true;

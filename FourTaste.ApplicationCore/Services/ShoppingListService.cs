@@ -87,6 +87,52 @@ namespace FourTaste.ApplicationCore.Services
             return Result.Success();
         }
 
+        public async Task<Result<ShoppingListItem>> ToggleMarkAsync(int roomId, int itemId, int userId, string userName)
+        {
+            if (roomId <= 0 || itemId <= 0)
+            {
+                _logger.Warning("Некоректні параметри RoomId ({RoomId}) або ItemId ({ItemId}) при позначенні продукту.", roomId, itemId);
+                return Result<ShoppingListItem>.Failure("Некоректний ідентифікатор продукту або кімнати.");
+            }
+
+            if (userId <= 0)
+            {
+                _logger.Warning("Спроба позначити продукт {ItemId} неавторизованим користувачем.", itemId);
+                return Result<ShoppingListItem>.Failure("Увійдіть у систему, щоб позначати продукти.");
+            }
+
+            var item = await _shoppingListRepository.GetByIdAsync(roomId, itemId);
+            if (item == null)
+            {
+                _logger.Warning("Продукт {ItemId} не знайдено у списку кімнати {RoomId}.", itemId, roomId);
+                return Result<ShoppingListItem>.Failure("Продукт не знайдено. Можливо, його вже видалили.");
+            }
+
+            if (item.IsChecked && item.CheckedByUserId.HasValue && item.CheckedByUserId.Value != userId)
+            {
+                _logger.Information("Користувач {UserId} намагався змінити позначку продукту {ItemId}, яку поставив інший учасник.", userId, itemId);
+                return Result<ShoppingListItem>.Failure($"Цей продукт уже купує {item.CheckedByName ?? "інший учасник"}.");
+            }
+
+            if (item.IsChecked)
+            {
+                item.IsChecked = false;
+                item.CheckedByUserId = null;
+                item.CheckedByName = null;
+            }
+            else
+            {
+                item.IsChecked = true;
+                item.CheckedByUserId = userId;
+                item.CheckedByName = string.IsNullOrWhiteSpace(userName) ? "Учасник" : userName.Trim();
+            }
+
+            await _shoppingListRepository.UpdateMarkAsync(item);
+            _logger.Information("Користувач {UserId} змінив позначку продукту {ItemId} у кімнаті {RoomId} на {IsChecked}.", userId, itemId, roomId, item.IsChecked);
+
+            return Result<ShoppingListItem>.Success(item);
+        }
+
         public async Task<Result> ClearListAsync(int roomId)
         {
             if (roomId <= 0)
