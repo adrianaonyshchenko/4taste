@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 namespace FourTaste.WPF
 {
@@ -21,6 +22,7 @@ namespace FourTaste.WPF
         private readonly IRoomMealPlanService _roomMealPlanService;
         private readonly IRecipeService _recipeService;
         private readonly ShoppingListService _shoppingListService;
+        private readonly DispatcherTimer _shoppingListRefreshTimer;
         private List<RoomMealPlan> _allMealPlans = new ();
 
         public ShoppingListViewModel ShoppingList { get; }
@@ -51,8 +53,11 @@ namespace FourTaste.WPF
             _recipeService = recipeService ?? throw new ArgumentNullException(nameof(recipeService));
             _shoppingListService = shoppingListService ?? throw new ArgumentNullException(nameof(shoppingListService));
 
-            ShoppingList = new ShoppingListViewModel(_room.Id, _shoppingListService);
+            ShoppingList = new ShoppingListViewModel(_room.Id, _shoppingListService, App.CurrentUser);
             ShoppingList.NotificationRequested += OnShoppingListNotificationRequested;
+            _shoppingListRefreshTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+            _shoppingListRefreshTimer.Tick += (_, _) => ShoppingList.RefreshCommand.Execute(null);
+            Closed += (_, _) => _shoppingListRefreshTimer.Stop();
             DataContext = this;
 
             RoomCalendar.SelectedDate = DateTime.Today;
@@ -93,6 +98,7 @@ namespace FourTaste.WPF
 
             await LoadMealPlansAsync();
             await ShoppingList.LoadAsync();
+            _shoppingListRefreshTimer.Start();
         }
 
         private void OnShoppingListNotificationRequested(string message, bool isError)
