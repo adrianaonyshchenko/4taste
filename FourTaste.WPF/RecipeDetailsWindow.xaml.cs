@@ -9,7 +9,9 @@ using System.Windows.Media.Imaging;
 using FourTaste.ApplicationCore.Entities;
 using FourTaste.ApplicationCore.Interfaces;
 using FourTaste.ApplicationCore.Models;
+using FourTaste.ApplicationCore.Results;
 using FourTaste.ApplicationCore.Services;
+using FourTaste.WPF.Services;
 using FourTaste.WPF.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
@@ -21,9 +23,10 @@ namespace FourTaste.WPF
         private readonly IRecipeService _recipeService;
         private readonly IAllergyService? _allergyService;
         private readonly ISubstituteService? _substituteService;
+        private readonly IRecipeShareService? _shareService;
         private readonly int _recipeId;
-        private readonly RecipeDetailsViewModel _viewModel = new (
-            App.ServiceProvider?.GetService<IRecipeScalingService>() ?? new RecipeScalingService());
+        private readonly string? _shareLinkOrToken;
+        private readonly RecipeDetailsViewModel _viewModel;
         private bool _isFavorite;
 
         private Recipe? _currentRecipe;
@@ -32,21 +35,25 @@ namespace FourTaste.WPF
         private List<SubstituteOptionDisplayModel> _currentSubstituteOptions = new ();
         private int _selectedIngredientId;
 
-        public RecipeDetailsWindow(IRecipeService recipeService, int recipeId)
+        public RecipeDetailsWindow(IRecipeService recipeService, int recipeId, string? shareLinkOrToken = null)
             : this(
                 recipeService,
                 App.ServiceProvider?.GetService<IAllergyService>(),
                 App.ServiceProvider?.GetService<ISubstituteService>(),
-                recipeId)
+                App.ServiceProvider?.GetService<IRecipeShareService>(),
+                recipeId,
+                shareLinkOrToken)
         {
         }
 
-        public RecipeDetailsWindow(IRecipeService recipeService, IAllergyService? allergyService, int recipeId)
+        public RecipeDetailsWindow(IRecipeService recipeService, IAllergyService? allergyService, int recipeId, string? shareLinkOrToken = null)
             : this(
                 recipeService,
                 allergyService,
                 App.ServiceProvider?.GetService<ISubstituteService>(),
-                recipeId)
+                App.ServiceProvider?.GetService<IRecipeShareService>(),
+                recipeId,
+                shareLinkOrToken)
         {
         }
 
@@ -54,13 +61,37 @@ namespace FourTaste.WPF
             IRecipeService recipeService,
             IAllergyService? allergyService,
             ISubstituteService? substituteService,
-            int recipeId)
+            int recipeId,
+            string? shareLinkOrToken = null)
+            : this(
+                recipeService,
+                allergyService,
+                substituteService,
+                App.ServiceProvider?.GetService<IRecipeShareService>(),
+                recipeId,
+                shareLinkOrToken)
+        {
+        }
+
+        public RecipeDetailsWindow(
+            IRecipeService recipeService,
+            IAllergyService? allergyService,
+            ISubstituteService? substituteService,
+            IRecipeShareService? shareService,
+            int recipeId,
+            string? shareLinkOrToken = null)
         {
             InitializeComponent();
             _recipeService = recipeService ?? throw new ArgumentNullException(nameof(recipeService));
             _allergyService = allergyService;
             _substituteService = substituteService ?? App.ServiceProvider?.GetService<ISubstituteService>();
+            _shareService = shareService ?? App.ServiceProvider?.GetService<IRecipeShareService>();
             _recipeId = recipeId;
+            _shareLinkOrToken = shareLinkOrToken;
+            _viewModel = new RecipeDetailsViewModel(
+                App.ServiceProvider?.GetService<IRecipeScalingService>() ?? new RecipeScalingService(),
+                _shareService,
+                App.ServiceProvider?.GetService<IClipboardService>() ?? new WpfClipboardService());
             DataContext = _viewModel;
         }
 
@@ -74,11 +105,43 @@ namespace FourTaste.WPF
             await LoadRecipeDetailsAsync();
         }
 
+        private async Task<Result<RecipeDetails>> LoadAuthorizedRecipeDetailsAsync(int? viewerId)
+        {
+            try
+            {
+                var standardResult = await _recipeService.GetRecipeDetailsAsync(_recipeId, viewerId);
+                if (standardResult.IsSuccess && standardResult.Value != null)
+                {
+                    return standardResult;
+                }
+
+                if (_shareService == null || string.IsNullOrWhiteSpace(_shareLinkOrToken))
+                {
+                    return standardResult;
+                }
+
+                var sharedResult = await _shareService.ResolveSharedRecipeLinkAsync(_shareLinkOrToken, viewerId);
+                if (sharedResult.IsSuccess && sharedResult.Value != null)
+                {
+                    return sharedResult;
+                }
+
+                return Result<RecipeDetails>.Failure(
+                    sharedResult.Error ?? standardResult.Error ?? "Не вдалося відкрити приватний рецепт.");
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Помилка завантаження рецепта {RecipeId}", _recipeId);
+                return Result<RecipeDetails>.Failure("Не вдалося відкрити рецепт. Перевірте підключення до мережі.");
+            }
+        }
+
         private async Task LoadRecipeDetailsAsync()
         {
             int? viewerId = App.CurrentUser.CurrentUser?.ID;
+            _viewModel.SetShareContext(_recipeId, viewerId, App.CurrentUser.IsAdmin);
 
-            var detailsTask = _recipeService.GetRecipeDetailsAsync(_recipeId, viewerId);
+            var detailsTask = LoadAuthorizedRecipeDetailsAsync(viewerId);
             var allergiesTask = LoadUserAllergensAsync(viewerId);
 
             await Task.WhenAll(detailsTask, allergiesTask);
@@ -234,8 +297,6 @@ namespace FourTaste.WPF
             if (_conflictingIngredients.Count == 0)
             {
                 AllergenicIngredientsComboBox.ItemsSource = null;
-
-
                 AllergenicIngredientsComboBox.Visibility = Visibility.Collapsed;
                 SelectedAllergenNameTextBlock.Visibility = Visibility.Collapsed;
                 return;
@@ -531,4 +592,3 @@ namespace FourTaste.WPF
         }
     }
 }
-

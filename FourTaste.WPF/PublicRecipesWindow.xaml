@@ -9,6 +9,7 @@
 
     <Window.Resources>
         <local:BytesToImageConverter x:Key="BytesToImageConverter"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
 
         <Style x:Key="FilterRadioPillStyle" TargetType="RadioButton">
             <Setter Property="Background" Value="Transparent"/>
@@ -83,7 +84,7 @@
 
                     <TextBlock x:Name="SearchPlaceholderTextBlock"
                                Grid.Column="0"
-                               Text="Пошук рецептів за назвою або автором..."
+                               Text="Пошук рецептів за назвою або автором або вставте посилання..."
                                Foreground="#8A7975"
                                FontSize="14"
                                VerticalAlignment="Center"
@@ -100,6 +101,7 @@
                              CaretBrush="#4A3532"
                              Padding="0"
                              TextChanged="SearchTextBox_TextChanged"
+                             Text="{Binding LinkText, UpdateSourceTrigger=PropertyChanged}"
                              KeyDown="SearchTextBox_KeyDown"/>
 
                     <Button x:Name="ClearSearchButton"
@@ -132,7 +134,7 @@
                             BorderBrush="Transparent"
                             Padding="4,0"
                             Cursor="Hand"
-                            ToolTip="Шукати">
+                            ToolTip="Шукати або відкрити за посиланням">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
                                 <TextBlock Text="🔍"
@@ -277,35 +279,66 @@
                            FontWeight="Medium"
                            VerticalAlignment="Center"
                            Visibility="Collapsed"/>
+                <TextBlock Text="{Binding StatusMessage}"
+           Visibility="{Binding HasStatusMessage, Converter={StaticResource BoolToVisibility}}"
+           Foreground="#8B2E2E" FontSize="13" FontWeight="SemiBold"
+           VerticalAlignment="Center" Margin="12,0,0,0"
+           MaxWidth="260" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
 
-            <Button HorizontalAlignment="Right"
-                    x:Name="CookingHistoryButton"
-                    Click="CookingHistoryButton_Click"
-                    Background="#4A3532"
-                    BorderBrush="Transparent"
-                    Padding="16,8"
-                    Cursor="Hand"
-                    VerticalAlignment="Center">
-                <Button.Template>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                                CornerRadius="14"
-                                Padding="16,8">
-                            <TextBlock Text="Історія рецептів"
-                                       Foreground="White"
-                                       FontSize="12"
-                                       FontWeight="Bold"/>
-                        </Border>
-                    </ControlTemplate>
-                </Button.Template>
-            </Button>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button x:Name="OpenByLinkButton"
+                        Command="{Binding OpenByLinkCommand}"
+                        Background="#542E2B"
+                        BorderBrush="Transparent"
+                        Padding="16,8"
+                        Margin="0,0,10,0"
+                        Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}"
+                                    CornerRadius="14"
+                                    Padding="16,8">
+                                <TextBlock Text="Відкрити за посиланням"
+                                           Foreground="White"
+                                           FontSize="12"
+                                           FontWeight="Bold"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Opacity" Value="0.55"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
+                <Button x:Name="CookingHistoryButton"
+                        Click="CookingHistoryButton_Click"
+                        Background="#4A3532"
+                        BorderBrush="Transparent"
+                        Padding="16,8"
+                        Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}"
+                                    CornerRadius="14"
+                                    Padding="16,8">
+                                <TextBlock Text="Історія рецептів"
+                                           Foreground="White"
+                                           FontSize="12"
+                                           FontWeight="Bold"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </StackPanel>
         </Grid>
 
         <Grid Grid.Row="3">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <ListBox x:Name="RecipesListBox"
-         SelectionChanged="RecipesListBox_SelectionChanged"
+                         SelectionChanged="RecipesListBox_SelectionChanged"
                          Background="Transparent"
                          BorderBrush="Transparent"
                          BorderThickness="0"

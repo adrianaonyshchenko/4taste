@@ -5,6 +5,8 @@
         WindowStartupLocation="CenterScreen" Background="#EADCC9"
         Loaded="Window_Loaded">
     <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+
         <Style x:Key="PillButton" TargetType="Button">
             <Setter Property="Background" Value="#D5C4B4"/>
             <Setter Property="Foreground" Value="#4A352F"/>
@@ -246,6 +248,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
                     <Grid Grid.Row="0" Margin="0,0,0,12">
@@ -358,11 +361,50 @@
                         </ScrollViewer>
                     </Border>
 
-                    <Grid Grid.Row="3" Margin="0,15,0,0">
+                    <Border Grid.Row="3" Background="#E3D7CB" CornerRadius="12" Padding="12" Margin="0,10,0,0"
+                            Visibility="{Binding IsSharePanelVisible, Converter={StaticResource BoolToVisibility}}">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0"
+                                           Text="Посилання на приватний рецепт (без публікації в каталозі)"
+                                           FontSize="12" FontWeight="Bold" Foreground="#4A352F"
+                                           VerticalAlignment="Center"/>
+
+                                <Button Grid.Column="1" Content="Згенерувати і скопіювати"
+                                        Style="{StaticResource PillButton}" Background="#542E2B" Foreground="White"
+                                        Height="34" FontSize="12"
+                                        Command="{Binding GenerateAndCopyShareLinkCommand}"/>
+                            </Grid>
+
+                            <Grid Visibility="{Binding HasShareLink, Converter={StaticResource BoolToVisibility}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBox Grid.Column="0" Text="{Binding ShareLink, Mode=OneWay}"
+                                         IsReadOnly="True" FontSize="12" Padding="6,4" Margin="0,0,6,0"
+                                         Background="#F1E8DF"/>
+
+                                <Button Grid.Column="1" Content="Копіювати"
+                                        Style="{StaticResource PillButton}" Height="32" FontSize="12"
+                                        Command="{Binding CopyExistingShareLinkCommand}"/>
+                            </Grid>
+
+                            <TextBlock Text="{Binding ShareStatusMessage}"
+                                       FontSize="12" FontWeight="SemiBold" Foreground="#4A352F"
+                                       TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid Grid.Row="4" Margin="0,15,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
-
-
                             <ColumnDefinition Width="170"/>
                         </Grid.ColumnDefinitions>
                         <Button Grid.Column="0" x:Name="AddToListButton" Content="Додати до списку"
@@ -387,14 +429,14 @@
                     Style="{StaticResource PillButton}" Background="#B89F8B" Height="44" Margin="0,0,10,0"/>
             <Button Grid.Column="1" x:Name="ShareButton" Content="Поділитися"
                     Style="{StaticResource PillButton}" Background="#B89F8B" Height="44" Margin="0,0,10,0"
-                    IsEnabled="False" ToolTip="Буде доступно пізніше"/>
+                    Command="{Binding ToggleSharePanelCommand}"
+                    ToolTip="Згенерувати посилання на приватний рецепт без публікації в каталозі"/>
             <Button Grid.Column="2" x:Name="ReviewsButton" Content="Відгуки"
                     Style="{StaticResource PillButton}" Background="#B89F8B" Height="44" Margin="0,0,10,0"
                     Click="ReviewsButton_Click"/>
             <Button Grid.Column="3" x:Name="CookButton" Content="Готувати"
-        Style="{StaticResource PillButton}" Background="#542E2B" Foreground="White" Height="44"
-        IsEnabled="True" Click="CookButton_Click"/>
+                    Style="{StaticResource PillButton}" Background="#542E2B" Foreground="White" Height="44"
+                    IsEnabled="True" Click="CookButton_Click"/>
         </Grid>
     </Grid>
 </Window>
- 

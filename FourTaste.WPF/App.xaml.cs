@@ -1,17 +1,18 @@
-using FourTaste.ApplicationCore.Entities;
-using FourTaste.ApplicationCore.Interfaces;
-using FourTaste.ApplicationCore.Services;
-using FourTaste.Infrastructure.Data;
-using FourTaste.Infrastructure.Repositories;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Serilog;
 using System;
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
+using FourTaste.ApplicationCore.Entities;
+using FourTaste.ApplicationCore.Interfaces;
+using FourTaste.ApplicationCore.Services;
+using FourTaste.Infrastructure.Data;
+using FourTaste.Infrastructure.Repositories;
+using FourTaste.WPF.Services;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Serilog;
 
 namespace FourTaste.WPF
 {
@@ -196,6 +197,10 @@ namespace FourTaste.WPF
             services.AddScoped<IRecipeCategoryService, RecipeCategoryService>();
             services.AddTransient<AdminCategoriesWindow>();
 
+            services.AddScoped<IRecipeShareRepository, RecipeShareRepository>();
+            services.AddScoped<IRecipeShareService, RecipeShareService>();
+
+            services.AddSingleton<IClipboardService, WpfClipboardService>();
         }
 
         private void App_DispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
