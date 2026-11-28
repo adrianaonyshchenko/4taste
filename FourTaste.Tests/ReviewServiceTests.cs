@@ -20,12 +20,17 @@ namespace FourTaste.Tests
         private readonly Mock<IReviewRepository> _reviewRepositoryMock;
         private readonly Mock<ILogger> _loggerMock;
         private readonly ReviewService _service;
+        private readonly Mock<ICurrentUserService> _currentUserServiceMock;
 
         public ReviewServiceTests()
         {
             _reviewRepositoryMock = new Mock<IReviewRepository>();
             _loggerMock = new Mock<ILogger>();
-            _service = new ReviewService(_reviewRepositoryMock.Object, new Mock<ICurrentUserService>().Object, _loggerMock.Object);
+            _currentUserServiceMock = new Mock<ICurrentUserService>();
+            _service = new ReviewService(
+          _reviewRepositoryMock.Object,
+          _currentUserServiceMock.Object,
+          _loggerMock.Object);
         }
 
         [Fact]

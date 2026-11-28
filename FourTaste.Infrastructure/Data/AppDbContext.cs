@@ -27,6 +27,7 @@ namespace FourTaste.Infrastructure.Data
         public DbSet<ShoppingListItem> ShoppingListItems { get; set; } = null!;
         public DbSet<UserWarning> UserWarnings { get; set; } = null!;
         public DbSet<RecipeCategory> RecipeCategories { get; set; } = null!;
+        public DbSet<RecipeShareGrant> RecipeShareGrants { get; set; } = null!;
 
         public AppDbContext()
         {
@@ -189,6 +190,18 @@ namespace FourTaste.Infrastructure.Data
                         );
                     ");
                     this.Database.ExecuteSqlRaw(@"CREATE UNIQUE INDEX IF NOT EXISTS ""IX_RecipeCategories_Name"" ON ""RecipeCategories"" (""Name"");");
+                    this.Database.ExecuteSqlRaw(@"
+                       CREATE TABLE IF NOT EXISTS ""RecipeShareGrants"" (
+                            ""Id"" SERIAL PRIMARY KEY,
+                            ""Token"" TEXT NOT NULL,
+                            ""RecipeId"" INTEGER NOT NULL REFERENCES ""Recipes""(""Id"") ON DELETE CASCADE,
+                            ""OwnerUserId"" INTEGER NOT NULL,
+                            ""RecipientIdentifier"" TEXT NOT NULL DEFAULT '',
+                            ""CreatedAtUtc"" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                        );
+                    ");
+                    this.Database.ExecuteSqlRaw(@"CREATE UNIQUE INDEX IF NOT EXISTS ""IX_RecipeShareGrants_Token"" ON ""RecipeShareGrants"" (""Token"");");
+                    this.Database.ExecuteSqlRaw(@"CREATE INDEX IF NOT EXISTS ""IX_RecipeShareGrants_RecipeId"" ON ""RecipeShareGrants"" (""RecipeId"");");
                     this.Database.ExecuteSqlRaw(@"ALTER TABLE IF EXISTS ""ShoppingListItems"" ADD COLUMN IF NOT EXISTS ""CheckedByUserId"" INTEGER NULL;");
                     this.Database.ExecuteSqlRaw(@"ALTER TABLE IF EXISTS ""ShoppingListItems"" ADD COLUMN IF NOT EXISTS ""CheckedByName"" TEXT NULL;");
                 }
@@ -256,6 +269,16 @@ namespace FourTaste.Infrastructure.Data
             modelBuilder.Entity<RecipeCategory>(entity =>
             {
                 entity.HasIndex(c => c.Name).IsUnique();
+            });
+
+            modelBuilder.Entity<RecipeShareGrant>(entity =>
+            {
+                entity.HasIndex(g => g.Token).IsUnique();
+                entity.HasIndex(g => g.RecipeId);
+                entity.HasOne<Recipe>()
+                    .WithMany()
+                    .HasForeignKey(g => g.RecipeId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }
