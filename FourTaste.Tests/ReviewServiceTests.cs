@@ -25,7 +25,7 @@ namespace FourTaste.Tests
         {
             _reviewRepositoryMock = new Mock<IReviewRepository>();
             _loggerMock = new Mock<ILogger>();
-            _service = new ReviewService(_reviewRepositoryMock.Object, _loggerMock.Object);
+            _service = new ReviewService(_reviewRepositoryMock.Object, new Mock<ICurrentUserService>().Object, _loggerMock.Object);
         }
 
         [Fact]
