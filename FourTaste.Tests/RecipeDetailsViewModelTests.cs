@@ -1,9 +1,10 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using FourTaste.ApplicationCore.Entities;
+﻿using FourTaste.ApplicationCore.Entities;
 using FourTaste.ApplicationCore.Models;
 using FourTaste.ApplicationCore.Services;
+using FourTaste.WPF.Services;
 using FourTaste.WPF.ViewModels;
+using System.Collections.Generic;
+using System.Linq;
 using Xunit;
 
 namespace FourTaste.Tests
@@ -13,7 +14,10 @@ namespace FourTaste.Tests
         [Fact]
         public void Commands_ShouldScaleIngredientsAndUpdateCanExecute()
         {
-            var vm = new RecipeDetailsViewModel(new RecipeScalingService());
+            var vm = new RecipeDetailsViewModel(
+                new RecipeScalingService(),
+                null,
+                new FakeClipboardService());
             var recipe = new Recipe
             {
                 Id = 1,
@@ -46,11 +50,23 @@ namespace FourTaste.Tests
             Assert.Equal("500 г", vm.Ingredients[0].Amount);
             Assert.False(vm.ResetServingsCommand.CanExecute(null));
         }
+        private sealed class FakeClipboardService : IClipboardService
+        {
+            public bool TryGetText(out string text)
+            {
+                text = string.Empty;
+                return false;
+            }
 
+            public bool TrySetText(string text) => true;
+        }
         [Fact]
         public void TargetServings_ShouldScaleSubstitutedAllergenAmountToo()
         {
-            var vm = new RecipeDetailsViewModel(new RecipeScalingService());
+            var vm = new RecipeDetailsViewModel(
+                new RecipeScalingService(),
+                null,
+                new FakeClipboardService());
             var milk = new Ingredient { Id = 10, Name = "Молоко", Amount = "200 мл" };
             var recipe = new Recipe
             {

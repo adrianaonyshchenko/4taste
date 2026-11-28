@@ -1,13 +1,17 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Input;
 using FourTaste.ApplicationCore.Entities;
 using FourTaste.ApplicationCore.Interfaces;
 using FourTaste.ApplicationCore.Models;
 using FourTaste.ApplicationCore.Services;
+using FourTaste.WPF.Services;
+using FourTaste.WPF.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
+using Serilog;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace FourTaste.WPF
 {
@@ -17,6 +21,7 @@ namespace FourTaste.WPF
 
         private readonly IRecipeService recipeService;
         private readonly IRoomService? _roomService;
+        private readonly SharedLinkViewModel linkViewModel;
         private int searchVersion;
 
         private int CurrentUserId => App.CurrentUser.UserId;
@@ -42,20 +47,63 @@ namespace FourTaste.WPF
         public PublicRecipesWindow()
             : this(
                 App.ServiceProvider?.GetService<IRecipeService>() ?? throw new InvalidOperationException("IRecipeService не зареєстровано."),
-                App.ServiceProvider?.GetService<IRoomService>())
+                App.ServiceProvider?.GetService<IRoomService>(),
+                App.ServiceProvider?.GetService<IRecipeShareService>())
         {
         }
 
         public PublicRecipesWindow(IRecipeService recipeService)
-            : this(recipeService, App.ServiceProvider?.GetService<IRoomService>())
+            : this(
+                recipeService,
+                App.ServiceProvider?.GetService<IRoomService>(),
+                App.ServiceProvider?.GetService<IRecipeShareService>())
         {
         }
 
         public PublicRecipesWindow(IRecipeService recipeService, IRoomService? roomService)
+            : this(
+                recipeService,
+                roomService,
+                App.ServiceProvider?.GetService<IRecipeShareService>())
+        {
+        }
+
+        public PublicRecipesWindow(
+            IRecipeService recipeService,
+            IRoomService? roomService,
+            IRecipeShareService? shareService)
         {
             this.InitializeComponent();
             this.recipeService = recipeService ?? throw new ArgumentNullException(nameof(recipeService));
             this._roomService = roomService;
+
+            this.linkViewModel = new SharedLinkViewModel(
+                shareService,
+                App.ServiceProvider?.GetService<IClipboardService>() ?? new WpfClipboardService(),
+                () => this.CurrentUserId > 0 ? this.CurrentUserId : (int?)null);
+            this.linkViewModel.RecipeResolved += this.OnRecipeResolved;
+            this.DataContext = this.linkViewModel;
+        }
+
+        private async void OnRecipeResolved(int recipeId, string link)
+        {
+            this.SearchTextBox.Text = string.Empty;
+            this.UpdateSearchControls();
+
+            var detailsWindow = new RecipeDetailsWindow(this.recipeService, recipeId, link)
+            {
+                Owner = this,
+            };
+            detailsWindow.ShowDialog();
+
+            try
+            {
+                await this.SearchAsync(immediate: true);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Не вдалося оновити список рецептів після перегляду за посиланням");
+            }
         }
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
@@ -119,6 +167,16 @@ namespace FourTaste.WPF
             var filter = this.CurrentFilter;
             int version = ++this.searchVersion;
 
+            if (SharedLinkViewModel.LooksLikeShareLink(query))
+            {
+                if (immediate && this.linkViewModel.OpenByLinkCommand.CanExecute(null))
+                {
+                    this.linkViewModel.OpenByLinkCommand.Execute(null);
+                }
+
+                return;
+            }
+
             if (!immediate)
             {
                 await Task.Delay(SearchDelayMs);
@@ -180,11 +238,16 @@ namespace FourTaste.WPF
             }
         }
 
-        private async void SearchTextBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+        private async void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             this.UpdateSearchControls();
 
             if (!this.IsLoaded)
+            {
+                return;
+            }
+
+            if (SharedLinkViewModel.LooksLikeShareLink(this.SearchTextBox.Text))
             {
                 return;
             }
@@ -327,7 +390,7 @@ namespace FourTaste.WPF
             this.Close();
         }
 
-        private void RecipesListBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        private void RecipesListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (this.RecipesListBox.SelectedItem is Recipe selectedRecipe)
             {
