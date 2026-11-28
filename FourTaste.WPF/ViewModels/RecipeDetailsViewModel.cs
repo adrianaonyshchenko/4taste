@@ -4,10 +4,14 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 using FourTaste.ApplicationCore.Entities;
 using FourTaste.ApplicationCore.Interfaces;
 using FourTaste.ApplicationCore.Models;
 using FourTaste.ApplicationCore.Services;
+using FourTaste.WPF.Services;
+using FourTaste.WPF.ViewModels;
+using Serilog;
 
 namespace FourTaste.WPF.ViewModels
 {
@@ -17,16 +21,33 @@ namespace FourTaste.WPF.ViewModels
         public const int MaxServings = 50;
 
         private readonly IRecipeScalingService _scalingService;
+        private readonly IRecipeShareService? _shareService;
+        private readonly IClipboardService _clipboard;
 
+        private int _recipeId;
+        private int? _currentUserId;
+        private bool _isAdmin;
+        private int _recipeOwnerId;
+        private bool _isCurrentRecipePublic;
         private int _baseServings = 1;
         private int _targetServings = 1;
         private List<Ingredient> _rawIngredients = new ();
         private HashSet<int> _conflictingIds = new ();
         private Dictionary<int, AppliedSubstitutionDto> _activeSubstitutions = new ();
 
-        public RecipeDetailsViewModel(IRecipeScalingService scalingService)
+        private bool _isSharePanelVisible;
+        private string _shareLink = string.Empty;
+        private string _shareStatusMessage = string.Empty;
+        private bool _isGeneratingShareLink;
+
+        public RecipeDetailsViewModel(
+            IRecipeScalingService scalingService,
+            IRecipeShareService? shareService,
+            IClipboardService clipboardService)
         {
             _scalingService = scalingService ?? throw new ArgumentNullException(nameof(scalingService));
+            _shareService = shareService;
+            _clipboard = clipboardService ?? throw new ArgumentNullException(nameof(clipboardService));
 
             IncreaseServingsCommand = new RelayCommand(
                 execute: () => TargetServings++,
@@ -39,6 +60,18 @@ namespace FourTaste.WPF.ViewModels
             ResetServingsCommand = new RelayCommand(
                 execute: () => TargetServings = _baseServings,
                 canExecute: () => TargetServings != _baseServings);
+
+            ToggleSharePanelCommand = new RelayCommand(
+                execute: ToggleSharePanel,
+                canExecute: () => CanShare);
+
+            GenerateAndCopyShareLinkCommand = new RelayCommand(
+                execute: () => _ = GenerateAndCopyShareLinkAsync(),
+                canExecute: () => !_isGeneratingShareLink);
+
+            CopyExistingShareLinkCommand = new RelayCommand(
+                execute: () => CopyLinkToClipboard(ShareLink),
+                canExecute: () => HasShareLink);
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -50,6 +83,12 @@ namespace FourTaste.WPF.ViewModels
         public RelayCommand DecreaseServingsCommand { get; }
 
         public RelayCommand ResetServingsCommand { get; }
+
+        public RelayCommand ToggleSharePanelCommand { get; }
+
+        public RelayCommand GenerateAndCopyShareLinkCommand { get; }
+
+        public RelayCommand CopyExistingShareLinkCommand { get; }
 
         public int BaseServings
         {
@@ -99,11 +138,76 @@ namespace FourTaste.WPF.ViewModels
 
         public bool CanResetServings => _targetServings != _baseServings;
 
+        public bool CanShare =>
+            _currentUserId.HasValue &&
+            _currentUserId.Value > 0 &&
+            (_isAdmin || _recipeOwnerId == _currentUserId.Value);
+
+        public bool IsSharePanelVisible
+        {
+            get => _isSharePanelVisible;
+            set
+            {
+                if (_isSharePanelVisible == value)
+                {
+                    return;
+                }
+
+                _isSharePanelVisible = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public string ShareLink
+        {
+            get => _shareLink;
+            private set
+            {
+                if (_shareLink == value)
+                {
+                    return;
+                }
+
+                _shareLink = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(HasShareLink));
+                CopyExistingShareLinkCommand.RaiseCanExecuteChanged();
+            }
+        }
+
+        public bool HasShareLink => !string.IsNullOrWhiteSpace(ShareLink);
+
+        public string ShareStatusMessage
+        {
+            get => _shareStatusMessage;
+            private set
+            {
+                if (_shareStatusMessage == value)
+                {
+                    return;
+                }
+
+                _shareStatusMessage = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public void SetShareContext(int recipeId, int? currentUserId, bool isAdmin = false)
+        {
+            _recipeId = recipeId;
+            _currentUserId = currentUserId;
+            _isAdmin = isAdmin;
+            UpdateCanShare();
+        }
+
         public void Initialize(
             Recipe recipe,
             IEnumerable<Ingredient> conflictingIngredients,
             IReadOnlyDictionary<int, AppliedSubstitutionDto> activeSubstitutions)
         {
+            _recipeId = recipe.Id;
+            _recipeOwnerId = recipe.UserId;
+            _isCurrentRecipePublic = recipe.IsPublic;
             _rawIngredients = recipe.Ingredients.ToList();
             _conflictingIds = new HashSet<int>(conflictingIngredients.Select(i => i.Id));
             _activeSubstitutions = new Dictionary<int, AppliedSubstitutionDto>(activeSubstitutions);
@@ -121,6 +225,7 @@ namespace FourTaste.WPF.ViewModels
             DecreaseServingsCommand.RaiseCanExecuteChanged();
             ResetServingsCommand.RaiseCanExecuteChanged();
 
+            UpdateCanShare();
             RebuildScaledIngredients();
         }
 
@@ -145,6 +250,91 @@ namespace FourTaste.WPF.ViewModels
             }
 
             return "порцій";
+        }
+
+        private void UpdateCanShare()
+        {
+            OnPropertyChanged(nameof(CanShare));
+            ToggleSharePanelCommand.RaiseCanExecuteChanged();
+
+            if (!CanShare)
+            {
+                IsSharePanelVisible = false;
+            }
+        }
+
+        private void ToggleSharePanel()
+        {
+            IsSharePanelVisible = !IsSharePanelVisible;
+
+            if (IsSharePanelVisible && string.IsNullOrWhiteSpace(ShareStatusMessage) && _isCurrentRecipePublic)
+            {
+                ShareStatusMessage = "Рецепт публічний, але можна згенерувати приватне посилання без публікації в каталозі.";
+            }
+        }
+
+        private async Task GenerateAndCopyShareLinkAsync()
+        {
+            if (_shareService is null)
+            {
+                ShareStatusMessage = "Сервіс посилань недоступний.";
+                return;
+            }
+
+            if (_recipeId <= 0)
+            {
+                ShareStatusMessage = "Некоректний ідентифікатор рецепта.";
+                return;
+            }
+
+            if (!_currentUserId.HasValue || _currentUserId.Value <= 0)
+            {
+                ShareStatusMessage = "Увійдіть у свій акаунт, щоб створити посилання.";
+                return;
+            }
+
+            _isGeneratingShareLink = true;
+            GenerateAndCopyShareLinkCommand.RaiseCanExecuteChanged();
+            ShareStatusMessage = "Генеруємо посилання...";
+
+            try
+            {
+                var result = await _shareService.GeneratePrivateRecipeShareLinkAsync(
+                    _recipeId,
+                    _currentUserId.Value,
+                    string.Empty);
+
+                if (result.IsFailure || string.IsNullOrWhiteSpace(result.Value))
+                {
+                    ShareStatusMessage = result.Error ?? "Не вдалося згенерувати посилання.";
+                    return;
+                }
+
+                ShareLink = result.Value;
+                CopyLinkToClipboard(ShareLink);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Помилка генерації посилання для рецепта {RecipeId}", _recipeId);
+                ShareStatusMessage = "Не вдалося згенерувати посилання. Перевірте підключення до мережі.";
+            }
+            finally
+            {
+                _isGeneratingShareLink = false;
+                GenerateAndCopyShareLinkCommand.RaiseCanExecuteChanged();
+            }
+        }
+
+        private void CopyLinkToClipboard(string link)
+        {
+            if (string.IsNullOrWhiteSpace(link))
+            {
+                return;
+            }
+
+            ShareStatusMessage = _clipboard.TrySetText(link)
+                ? "Посилання скопійовано в буфер обміну."
+                : "Не вдалося скопіювати посилання в буфер обміну.";
         }
 
         private void RebuildScaledIngredients()
