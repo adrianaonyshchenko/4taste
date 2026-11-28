@@ -1,4 +1,4 @@
-﻿namespace FourTaste.ApplicationCore.Entities
+namespace FourTaste.ApplicationCore.Entities
 {
     public class ShoppingListItem
     {
@@ -8,5 +8,7 @@
         public decimal Quantity { get; set; }
         public string Unit { get; set; } = string.Empty;
         public bool IsChecked { get; set; } = false;
+        public int? CheckedByUserId { get; set; }
+        public string? CheckedByName { get; set; }
     }
 }

@@ -370,12 +370,17 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0"
-                                   Text="Купити"
-                                   FontSize="15"
-                                   FontWeight="Bold"
-                                   Foreground="#4A352F"
-                                   Margin="0,0,0,8"/>
+                        <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                            <TextBlock DockPanel.Dock="Right"
+                                       Text="{Binding ShoppingList.MarkedSummary}"
+                                       FontSize="11"
+                                       Foreground="#4A352F"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock Text="Купити"
+                                       FontSize="15"
+                                       FontWeight="Bold"
+                                       Foreground="#4A352F"/>
+                        </DockPanel>
 
                         <Grid Grid.Row="1">
                             <TextBlock x:Name="ShoppingListPlaceholderText"
@@ -397,6 +402,9 @@
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                                 <ListBox.InputBindings>
                                     <KeyBinding Key="Delete" Command="{Binding ShoppingList.RemoveSelectedItemCommand}"/>
+                                    <KeyBinding Key="Space"
+                                                Command="{Binding ShoppingList.ToggleMarkCommand}"
+                                                CommandParameter="{Binding ShoppingList.SelectedItem}"/>
                                 </ListBox.InputBindings>
                                 <ListBox.ItemContainerStyle>
                                     <Style TargetType="ListBoxItem">
@@ -408,14 +416,16 @@
                                             <Setter.Value>
                                                 <ControlTemplate TargetType="ListBoxItem">
                                                     <Border x:Name="ItemBorder"
-                                                            Background="#E3D7CB"
+                                                            Background="{Binding MarkerColor}"
+                                                            BorderBrush="Transparent"
+                                                            BorderThickness="2"
                                                             CornerRadius="8"
                                                             Padding="8,6">
                                                         <ContentPresenter/>
                                                     </Border>
                                                     <ControlTemplate.Triggers>
                                                         <Trigger Property="IsSelected" Value="True">
-                                                            <Setter TargetName="ItemBorder" Property="Background" Value="#D5B89F"/>
+                                                            <Setter TargetName="ItemBorder" Property="BorderBrush" Value="#542E2B"/>
                                                         </Trigger>
                                                     </ControlTemplate.Triggers>
                                                 </ControlTemplate>
@@ -427,26 +437,67 @@
                                     <DataTemplate>
                                         <Grid>
                                             <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
 
-                                            <TextBlock Grid.Column="0"
-                                                       Text="{Binding ProductName}"
-                                                       Foreground="#4A352F"
-                                                       FontSize="13"
-                                                       FontWeight="SemiBold"
-                                                       VerticalAlignment="Center"
-                                                       TextWrapping="Wrap"/>
+                                            <Button Grid.Column="0"
+                                                    Width="22"
+                                                    Height="22"
+                                                    Margin="0,0,8,0"
+                                                    VerticalAlignment="Center"
+                                                    Cursor="Hand"
+                                                    ToolTip="Позначити, що я купую цей продукт"
+                                                    Command="{Binding DataContext.ShoppingList.ToggleMarkCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="MarkerBox"
+                                                                Background="White"
+                                                                BorderBrush="#542E2B"
+                                                                BorderThickness="2"
+                                                                CornerRadius="11">
+                                                            <TextBlock x:Name="MarkerCheck"
+                                                                       Text="✓"
+                                                                       FontWeight="Bold"
+                                                                       FontSize="12"
+                                                                       Foreground="#542E2B"
+                                                                       HorizontalAlignment="Center"
+                                                                       VerticalAlignment="Center"
+                                                                       Visibility="{Binding IsChecked, Converter={StaticResource BoolToVis}}"/>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsEnabled" Value="False">
+                                                                <Setter TargetName="MarkerBox" Property="Opacity" Value="0.6"/>
+                                                                <Setter Property="Cursor" Value="No"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
 
-                                            <TextBlock Grid.Column="1"
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding ProductName}"
+                                                           Foreground="#4A352F"
+                                                           FontSize="13"
+                                                           FontWeight="SemiBold"
+                                                           TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding MarkerText}"
+                                                           Foreground="#4A352F"
+                                                           FontSize="11"
+                                                           FontStyle="Italic"
+                                                           Visibility="{Binding IsChecked, Converter={StaticResource BoolToVis}}"/>
+                                            </StackPanel>
+
+                                            <TextBlock Grid.Column="2"
                                                        Foreground="#6B5750"
                                                        FontSize="12"
                                                        VerticalAlignment="Center"
                                                        Margin="8,0,0,0">
-                                                <Run Text="{Binding Quantity}"/>
+                                                <Run Text="{Binding Quantity, Mode=OneWay}"/>
                                                 <Run Text=" "/>
-                                                <Run Text="{Binding Unit}"/>
+                                                <Run Text="{Binding Unit, Mode=OneWay}"/>
                                             </TextBlock>
                                         </Grid>
                                     </DataTemplate>
