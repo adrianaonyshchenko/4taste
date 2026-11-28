@@ -1,10 +1,13 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using FourTaste.ApplicationCore.Entities;
+using FourTaste.ApplicationCore.Interfaces;
 using FourTaste.ApplicationCore.Services;
 
 namespace FourTaste.WPF.ViewModels
@@ -12,13 +15,14 @@ namespace FourTaste.WPF.ViewModels
     public sealed class ShoppingListViewModel : INotifyPropertyChanged
     {
         private readonly ShoppingListService _shoppingListService;
+        private readonly ICurrentUserService _currentUser;
         private readonly int _roomId;
 
-        private ShoppingListItem? _selectedItem;
+        private ShoppingListItemViewModel? _selectedItem;
         private bool _isBusy;
         private string? _errorMessage;
 
-        public ShoppingListViewModel(int roomId, ShoppingListService shoppingListService)
+        public ShoppingListViewModel(int roomId, ShoppingListService shoppingListService, ICurrentUserService currentUser)
         {
             if (roomId <= 0)
             {
@@ -27,8 +31,9 @@ namespace FourTaste.WPF.ViewModels
 
             _roomId = roomId;
             _shoppingListService = shoppingListService ?? throw new ArgumentNullException(nameof(shoppingListService));
+            _currentUser = currentUser ?? throw new ArgumentNullException(nameof(currentUser));
 
-            Items = new ObservableCollection<ShoppingListItem>();
+            Items = new ObservableCollection<ShoppingListItemViewModel>();
 
             AddItemCommand = new RelayCommand(
                 execute: () => _ = AddManualItemAsync(string.Empty, 1m, "шт"),
@@ -46,9 +51,18 @@ namespace FourTaste.WPF.ViewModels
                 execute: () => _ = ClearListAsync(),
                 canExecute: () => !_isBusy && Items.Count > 0);
 
+            ToggleMarkCommand = new ParameterizedRelayCommand<ShoppingListItemViewModel>(
+                execute: item => _ = ToggleMarkAsync(item),
+                canExecute: CanToggleMark);
+
+            RefreshCommand = new RelayCommand(
+                execute: () => _ = RefreshAsync(),
+                canExecute: () => !_isBusy);
+
             Items.CollectionChanged += (_, _) =>
             {
                 OnPropertyChanged(nameof(IsEmpty));
+                OnPropertyChanged(nameof(MarkedSummary));
                 ClearListCommand.RaiseCanExecuteChanged();
                 RemoveSelectedItemCommand.RaiseCanExecuteChanged();
             };
@@ -58,11 +72,13 @@ namespace FourTaste.WPF.ViewModels
 
         public event Action<string, bool>? NotificationRequested;
 
-        public ObservableCollection<ShoppingListItem> Items { get; }
+        public ObservableCollection<ShoppingListItemViewModel> Items { get; }
 
         public bool IsEmpty => Items.Count == 0;
 
-        public ShoppingListItem? SelectedItem
+        public string MarkedSummary => $"Позначено {Items.Count(i => i.IsChecked)} з {Items.Count}";
+
+        public ShoppingListItemViewModel? SelectedItem
         {
             get => _selectedItem;
             set
@@ -75,6 +91,7 @@ namespace FourTaste.WPF.ViewModels
                 _selectedItem = value;
                 OnPropertyChanged();
                 RemoveSelectedItemCommand.RaiseCanExecuteChanged();
+                ToggleMarkCommand.RaiseCanExecuteChanged();
             }
         }
 
@@ -94,6 +111,8 @@ namespace FourTaste.WPF.ViewModels
                 RemoveSelectedItemCommand.RaiseCanExecuteChanged();
                 GenerateFromMealPlanCommand.RaiseCanExecuteChanged();
                 ClearListCommand.RaiseCanExecuteChanged();
+                ToggleMarkCommand.RaiseCanExecuteChanged();
+                RefreshCommand.RaiseCanExecuteChanged();
             }
         }
 
@@ -120,6 +139,10 @@ namespace FourTaste.WPF.ViewModels
 
         public RelayCommand ClearListCommand { get; }
 
+        public ParameterizedRelayCommand<ShoppingListItemViewModel> ToggleMarkCommand { get; }
+
+        public RelayCommand RefreshCommand { get; }
+
         public async Task LoadAsync()
         {
             IsBusy = true;
@@ -135,18 +158,54 @@ namespace FourTaste.WPF.ViewModels
 
             SelectedItem = null;
             Items.Clear();
-            if (result.Value != null)
+            MergeItems(result.Value ?? new List<ShoppingListItem>());
+            IsBusy = false;
+        }
+
+        public async Task RefreshAsync()
+        {
+            if (_isBusy)
             {
-                foreach (var item in result.Value)
-                {
-                    Items.Add(item);
-                }
+                return;
             }
 
-            OnPropertyChanged(nameof(IsEmpty));
-            ClearListCommand.RaiseCanExecuteChanged();
-            RemoveSelectedItemCommand.RaiseCanExecuteChanged();
+            var result = await _shoppingListService.GetByRoomIdAsync(_roomId);
+            if (result.IsFailure || _isBusy)
+            {
+                return;
+            }
+
+            MergeItems(result.Value ?? new List<ShoppingListItem>());
+        }
+
+        public async Task ToggleMarkAsync(ShoppingListItemViewModel? item)
+        {
+            if (item == null || !CanToggleMark(item))
+            {
+                return;
+            }
+
+            IsBusy = true;
+            ErrorMessage = null;
+
+            string userName = _currentUser.CurrentUser?.Username ?? _currentUser.CurrentUser?.Name ?? string.Empty;
+            var result = await _shoppingListService.ToggleMarkAsync(_roomId, item.Id, _currentUser.UserId, userName);
             IsBusy = false;
+
+            if (result.IsFailure)
+            {
+                ErrorMessage = result.Error;
+                NotificationRequested?.Invoke(result.Error ?? "Не вдалося позначити продукт.", true);
+                await RefreshAsync();
+                return;
+            }
+
+            if (result.Value != null)
+            {
+                item.ApplyMark(result.Value);
+                OnPropertyChanged(nameof(MarkedSummary));
+                ToggleMarkCommand.RaiseCanExecuteChanged();
+            }
         }
 
         public async Task AddManualItemAsync(string productName, decimal quantity, string unit)
@@ -166,10 +225,9 @@ namespace FourTaste.WPF.ViewModels
 
             if (result.Value != null)
             {
-                Items.Add(result.Value);
-                SelectedItem = result.Value;
-                OnPropertyChanged(nameof(IsEmpty));
-                ClearListCommand.RaiseCanExecuteChanged();
+                var itemViewModel = new ShoppingListItemViewModel(result.Value, _currentUser.UserId);
+                Items.Add(itemViewModel);
+                SelectedItem = itemViewModel;
             }
         }
 
@@ -239,9 +297,6 @@ namespace FourTaste.WPF.ViewModels
 
             SelectedItem = null;
             Items.Clear();
-            OnPropertyChanged(nameof(IsEmpty));
-            ClearListCommand.RaiseCanExecuteChanged();
-            RemoveSelectedItemCommand.RaiseCanExecuteChanged();
             IsBusy = false;
         }
 
@@ -271,10 +326,41 @@ namespace FourTaste.WPF.ViewModels
             }
 
             Items.Remove(itemToRemove);
-            OnPropertyChanged(nameof(IsEmpty));
-            ClearListCommand.RaiseCanExecuteChanged();
-            RemoveSelectedItemCommand.RaiseCanExecuteChanged();
             IsBusy = false;
+        }
+
+        private bool CanToggleMark(ShoppingListItemViewModel? item)
+        {
+            return !_isBusy && item != null && !item.IsMarkedByOtherUser;
+        }
+
+        private void MergeItems(IReadOnlyCollection<ShoppingListItem> freshItems)
+        {
+            var freshById = freshItems.ToDictionary(i => i.Id);
+
+            foreach (var stale in Items.Where(i => !freshById.ContainsKey(i.Id)).ToList())
+            {
+                if (Equals(SelectedItem, stale))
+                {
+                    SelectedItem = null;
+                }
+
+                Items.Remove(stale);
+            }
+
+            var existingIds = Items.Select(i => i.Id).ToHashSet();
+            foreach (var existing in Items)
+            {
+                existing.ApplyMark(freshById[existing.Id]);
+            }
+
+            foreach (var fresh in freshItems.Where(i => !existingIds.Contains(i.Id)))
+            {
+                Items.Add(new ShoppingListItemViewModel(fresh, _currentUser.UserId));
+            }
+
+            OnPropertyChanged(nameof(MarkedSummary));
+            ToggleMarkCommand.RaiseCanExecuteChanged();
         }
 
         private void OnPropertyChanged([CallerMemberName] string? propertyName = null)

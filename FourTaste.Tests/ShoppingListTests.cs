@@ -17,6 +17,7 @@ namespace FourTaste.Tests
         private readonly Mock<IShoppingListRepository> _shoppingListRepositoryMock;
         private readonly Mock<IRoomMealPlanRepository> _mealPlanRepositoryMock;
         private readonly Mock<ILogger> _loggerMock;
+        private readonly Mock<ICurrentUserService> _currentUserMock;
         private readonly ShoppingListService _shoppingListService;
 
         public ShoppingListTests()
@@ -24,6 +25,8 @@ namespace FourTaste.Tests
             _shoppingListRepositoryMock = new Mock<IShoppingListRepository>();
             _mealPlanRepositoryMock = new Mock<IRoomMealPlanRepository>();
             _loggerMock = new Mock<ILogger>();
+            _currentUserMock = new Mock<ICurrentUserService>();
+            _currentUserMock.Setup(u => u.UserId).Returns(1);
 
             _shoppingListService = new ShoppingListService(
                 _shoppingListRepositoryMock.Object,
@@ -151,7 +154,7 @@ namespace FourTaste.Tests
                 .Setup(repo => repo.AddAsync(It.IsAny<ShoppingListItem>()))
                 .Returns(Task.CompletedTask);
 
-            var viewModel = new ShoppingListViewModel(roomId, _shoppingListService);
+            var viewModel = new ShoppingListViewModel(roomId, _shoppingListService, _currentUserMock.Object);
 
             await viewModel.AddManualItemFromInputAsync("Яблука", "3", "шт");
 
@@ -183,10 +186,10 @@ namespace FourTaste.Tests
                 .Setup(repo => repo.DeleteAsync(roomId, item.Id))
                 .Returns(Task.CompletedTask);
 
-            var viewModel = new ShoppingListViewModel(roomId, _shoppingListService);
+            var viewModel = new ShoppingListViewModel(roomId, _shoppingListService, _currentUserMock.Object);
             await viewModel.LoadAsync();
 
-            viewModel.SelectedItem = item;
+            viewModel.SelectedItem = viewModel.Items[0];
             Assert.True(viewModel.RemoveSelectedItemCommand.CanExecute(null));
 
             await viewModel.RemoveSelectedItemAsync();
