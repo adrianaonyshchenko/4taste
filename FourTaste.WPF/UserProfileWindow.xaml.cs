@@ -280,7 +280,10 @@ namespace FourTaste.WPF
         private void OpenCuisinesButton_Click(object sender, RoutedEventArgs e)
         {
             Log.Information("Відкриття вікна 'Кухні світу'");
-            var cuisinesWindow = new UserCuisinesWindow(this._recipeService, this.CurrentUserId);
+            var cuisinesWindow = new UserCuisinesWindow(this._recipeService, this.CurrentUserId)
+            {
+                Owner = this
+            };
             cuisinesWindow.ShowDialog();
         }
         private void CuisinesBlock_Click(object sender, MouseButtonEventArgs e)
