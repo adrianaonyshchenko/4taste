@@ -1,4 +1,609 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    
+
+    <!--
+        ПОЛЯ ВВОДУ. Доступні для використання у вікнах:
+          Style.Input.TextBox      - звичайне однорядкове поле
+          Style.Input.TextArea     - багаторядкове поле (опис, коментар, відгук)
+          Style.Input.Search       - поле пошуку з іконкою лупи
+          Style.Input.PasswordBox  - поле пароля
+          Style.Input.ComboBox     - випадаючий список (підтримує і IsEditable="True")
+          Style.Input.CheckBox     - прапорець
+          Style.Input.RadioButton  - перемикач (варіант із групи)
+        Template.* та Style.Input.ComboBoxItem / Style.Input.ComboBoxEditable - службові,
+        у вікнах напряму не використовувати.
+
+        ПЛЕЙСХОЛДЕР: для TextBox / TextArea / Search текст підказки задається через Tag:
+            <TextBox Style="{StaticResource Style.Input.TextBox}" Tag="Введіть email" />
+        Підказка показується, поки поле порожнє. Окремий TextBlock-плейсхолдер і код
+        у .xaml.cs для його приховування більше не потрібні.
+        (PasswordBox плейсхолдер не підтримує - над ним ставте підпис Style.Text.Body.)
+
+        СТАНИ (однакові для всіх полів, реалізовані тригерами в шаблонах):
+          IsMouseOver         - темніша рамка
+          IsKeyboardFocused   - золота рамка фокусу 2px
+          Validation.HasError - червона рамка + текст помилки у ToolTip
+          IsReadOnly          - фон картки (поле "лише для читання")
+          IsEnabled=False     - сірий фон, приглушений текст
+
+        Розміри: висота Height.Control, відступи Padding.Input, скруглення Radius.Control.
+        Між полями форми використовуйте Margin="{StaticResource Margin.Field}".
+        Не задавайте у вікнах Background / Foreground / FontSize для полів вручну -
+        інакше вони перестануть виглядати однаково.
+    -->
+
+    <!-- ============================ СПІЛЬНЕ ============================ -->
+
+    <!-- Прибирає стандартну червону рамку WPF: помилка показується тригером у шаблоні. -->
+    <ControlTemplate x:Key="Template.Input.NoValidationAdorner">
+        <AdornedElementPlaceholder />
+    </ControlTemplate>
+
+    <Style x:Key="Style.Input.Base" TargetType="Control">
+        <Setter Property="FontFamily" Value="{DynamicResource Font.Primary}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.InputBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource Border.Thickness}" />
+        <Setter Property="Padding" Value="{DynamicResource Padding.Input}" />
+        <Setter Property="MinHeight" Value="{DynamicResource Height.Control}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Validation.ErrorTemplate" Value="{StaticResource Template.Input.NoValidationAdorner}" />
+        <Style.Triggers>
+            <Trigger Property="Validation.HasError" Value="True">
+                <Setter Property="ToolTip"
+                        Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)/ErrorContent}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ============================ TEXTBOX ============================ -->
+
+    <ControlTemplate x:Key="Template.Input.TextBox" TargetType="{x:Type TextBox}">
+        <Grid SnapsToDevicePixels="True">
+            <Border x:Name="Chrome"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{DynamicResource Radius.Control}" />
+            <Border x:Name="FocusRing"
+                    BorderBrush="{DynamicResource Brush.Focus}"
+                    BorderThickness="2"
+                    CornerRadius="{DynamicResource Radius.Control}"
+                    IsHitTestVisible="False"
+                    Opacity="0" />
+            <TextBlock x:Name="Placeholder"
+                       Margin="{TemplateBinding Padding}"
+                       Padding="2,0,0,0"
+                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                       Foreground="{DynamicResource Brush.TextMuted}"
+                       FontStyle="Italic"
+                       IsHitTestVisible="False"
+                       Opacity="0.8"
+                       Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                       TextTrimming="CharacterEllipsis"
+                       Visibility="Collapsed" />
+            <ScrollViewer x:Name="PART_ContentHost"
+                          Margin="{TemplateBinding Padding}"
+                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                          Focusable="False"
+                          HorizontalScrollBarVisibility="Hidden"
+                          VerticalScrollBarVisibility="Hidden" />
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="Text" Value="">
+                <Setter TargetName="Placeholder" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsReadOnly" Value="True">
+                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.CardBackground}" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.TextMuted}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="FocusRing" Property="Opacity" Value="1" />
+            </Trigger>
+            <Trigger Property="Validation.HasError" Value="True">
+                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.Danger}" />
+                <Setter TargetName="FocusRing" Property="BorderBrush" Value="{DynamicResource Brush.Danger}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.DisabledBackground}" />
+                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.DisabledBorder}" />
+                <Setter TargetName="FocusRing" Property="Opacity" Value="0" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.DisabledForeground}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="Style.Input.TextBox" TargetType="TextBox" BasedOn="{StaticResource Style.Input.Base}">
+        <Setter Property="CaretBrush" Value="{DynamicResource Brush.TextPrimary}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource Brush.AccentGold}" />
+        <Setter Property="Template" Value="{StaticResource Template.Input.TextBox}" />
+    </Style>
+
+    <Style x:Key="Style.Input.TextArea" TargetType="TextBox" BasedOn="{StaticResource Style.Input.TextBox}">
+        <Setter Property="AcceptsReturn" Value="True" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="MinHeight" Value="80" />
+        <Setter Property="VerticalContentAlignment" Value="Top" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+    </Style>
+
+    <!-- ============================ ПОШУК ============================ -->
+
+    <ControlTemplate x:Key="Template.Input.Search" TargetType="{x:Type TextBox}">
+        <Grid SnapsToDevicePixels="True">
+            <Border x:Name="Chrome"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{DynamicResource Radius.Control}" />
+            <Border x:Name="FocusRing"
+                    BorderBrush="{DynamicResource Brush.Focus}"
+                    BorderThickness="2"
+                    CornerRadius="{DynamicResource Radius.Control}"
+                    IsHitTestVisible="False"
+                    Opacity="0" />
+            <Grid Margin="{TemplateBinding Padding}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="Icon"
+                           Grid.Column="0"
+                           Margin="0,0,8,0"
+                           VerticalAlignment="Center"
+                           FontFamily="Segoe MDL2 Assets"
+                           FontSize="{DynamicResource FontSize.Body}"
+                           Foreground="{DynamicResource Brush.TextMuted}"
+                           IsHitTestVisible="False"
+                           Text="&#xE721;" />
+                <TextBlock x:Name="Placeholder"
+                           Grid.Column="1"
+                           Padding="2,0,0,0"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource Brush.TextMuted}"
+                           FontStyle="Italic"
+                           IsHitTestVisible="False"
+                           Opacity="0.8"
+                           Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                           TextTrimming="CharacterEllipsis"
+                           Visibility="Collapsed" />
+                <ScrollViewer x:Name="PART_ContentHost"
+                              Grid.Column="1"
+                              VerticalAlignment="Center"
+                              Focusable="False"
+                              HorizontalScrollBarVisibility="Hidden"
+                              VerticalScrollBarVisibility="Hidden" />
+            </Grid>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="Text" Value="">
+                <Setter TargetName="Placeholder" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.TextMuted}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="FocusRing" Property="Opacity" Value="1" />
+                <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource Brush.AccentGold}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.DisabledBackground}" />
+                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.DisabledBorder}" />
+                <Setter TargetName="FocusRing" Property="Opacity" Value="0" />
+                <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource Brush.DisabledForeground}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.DisabledForeground}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="Style.Input.Search" TargetType="TextBox" BasedOn="{StaticResource Style.Input.TextBox}">
+        <Setter Property="Tag" Value="Пошук..." />
+        <Setter Property="Template" Value="{StaticResource Template.Input.Search}" />
+    </Style>
+
+    <!-- ============================ PASSWORDBOX ============================ -->
+
+    <ControlTemplate x:Key="Template.Input.PasswordBox" TargetType="{x:Type PasswordBox}">
+        <Grid SnapsToDevicePixels="True">
+            <Border x:Name="Chrome"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{DynamicResource Radius.Control}" />
+            <Border x:Name="FocusRing"
+                    BorderBrush="{DynamicResource Brush.Focus}"
+                    BorderThickness="2"
+                    CornerRadius="{DynamicResource Radius.Control}"
+                    IsHitTestVisible="False"
+                    Opacity="0" />
+            <ScrollViewer x:Name="PART_ContentHost"
+                          Margin="{TemplateBinding Padding}"
+                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                          Focusable="False"
+                          HorizontalScrollBarVisibility="Hidden"
+                          VerticalScrollBarVisibility="Hidden" />
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.TextMuted}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="FocusRing" Property="Opacity" Value="1" />
+            </Trigger>
+            <Trigger Property="Validation.HasError" Value="True">
+                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.Danger}" />
+                <Setter TargetName="FocusRing" Property="BorderBrush" Value="{DynamicResource Brush.Danger}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.DisabledBackground}" />
+                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.DisabledBorder}" />
+                <Setter TargetName="FocusRing" Property="Opacity" Value="0" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.DisabledForeground}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="Style.Input.PasswordBox" TargetType="PasswordBox" BasedOn="{StaticResource Style.Input.Base}">
+        <Setter Property="CaretBrush" Value="{DynamicResource Brush.TextPrimary}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource Brush.AccentGold}" />
+        <Setter Property="PasswordChar" Value="●" />
+        <Setter Property="Template" Value="{StaticResource Template.Input.PasswordBox}" />
+    </Style>
+
+    <!-- ============================ COMBOBOX ============================ -->
+
+    <!-- Прозора кнопка на всю ширину ComboBox: клік будь-де відкриває список, справа стрілка. -->
+    <ControlTemplate x:Key="Template.Input.ComboBoxToggle" TargetType="{x:Type ToggleButton}">
+        <Grid Background="Transparent">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="28" />
+            </Grid.ColumnDefinitions>
+            <Path x:Name="Arrow"
+                  Grid.Column="1"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Data="M 0 0 L 4 4 L 8 0"
+                  Stroke="{DynamicResource Brush.TextMuted}"
+                  StrokeThickness="1.6"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round" />
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Arrow" Property="Stroke" Value="{DynamicResource Brush.TextPrimary}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Arrow" Property="Data" Value="M 0 4 L 4 0 L 8 4" />
+                <Setter TargetName="Arrow" Property="Stroke" Value="{DynamicResource Brush.AccentGold}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Arrow" Property="Stroke" Value="{DynamicResource Brush.DisabledForeground}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- Текстове поле всередині ComboBox з IsEditable="True": без власної рамки. -->
+    <Style x:Key="Style.Input.ComboBoxEditable" TargetType="TextBox">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource Brush.TextPrimary}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource Brush.AccentGold}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TextBox}">
+                    <ScrollViewer x:Name="PART_ContentHost"
+                                  Background="Transparent"
+                                  Focusable="False"
+                                  HorizontalScrollBarVisibility="Hidden"
+                                  VerticalScrollBarVisibility="Hidden" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Style.Input.ComboBoxItem" TargetType="ComboBoxItem">
+        <Setter Property="FontFamily" Value="{DynamicResource Font.Primary}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+        <Setter Property="Padding" Value="{DynamicResource Padding.Input}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+                    <Grid>
+                        <Border x:Name="Chrome"
+                                Background="Transparent"
+                                CornerRadius="6" />
+                        <Border x:Name="Overlay"
+                                Background="{DynamicResource Brush.Overlay}"
+                                CornerRadius="6"
+                                IsHitTestVisible="False"
+                                Opacity="0" />
+                        <ContentPresenter Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.CardBackground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.AccentPrimary}" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Overlay" Property="Opacity" Value="{DynamicResource Opacity.Hover}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.DisabledForeground}" />
+                            <Setter Property="Cursor" Value="Arrow" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <ControlTemplate x:Key="Template.Input.ComboBox" TargetType="{x:Type ComboBox}">
+        <Grid x:Name="Root" SnapsToDevicePixels="True">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="28" />
+            </Grid.ColumnDefinitions>
+            <Border x:Name="Chrome"
+                    Grid.ColumnSpan="2"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{DynamicResource Radius.Control}" />
+            <Border x:Name="FocusRing"
+                    Grid.ColumnSpan="2"
+                    BorderBrush="{DynamicResource Brush.Focus}"
+                    BorderThickness="2"
+                    CornerRadius="{DynamicResource Radius.Control}"
+                    IsHitTestVisible="False"
+                    Opacity="0" />
+            <ToggleButton x:Name="ToggleButton"
+                          Grid.ColumnSpan="2"
+                          ClickMode="Press"
+                          Focusable="False"
+                          Cursor="Hand"
+                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                          Template="{StaticResource Template.Input.ComboBoxToggle}" />
+            <ContentPresenter x:Name="ContentSite"
+                              Grid.Column="0"
+                              Margin="{TemplateBinding Padding}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                              Content="{TemplateBinding SelectionBoxItem}"
+                              ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                              IsHitTestVisible="False" />
+            <TextBox x:Name="PART_EditableTextBox"
+                     Grid.Column="0"
+                     Margin="{TemplateBinding Padding}"
+                     VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                     Foreground="{TemplateBinding Foreground}"
+                     IsReadOnly="{Binding IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}"
+                     Style="{StaticResource Style.Input.ComboBoxEditable}"
+                     Visibility="Collapsed" />
+            <Popup x:Name="PART_Popup"
+                   AllowsTransparency="True"
+                   Focusable="False"
+                   IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                   Placement="Bottom"
+                   PopupAnimation="Slide">
+                <Border x:Name="DropDownBorder"
+                        MinWidth="{Binding ActualWidth, ElementName=Root}"
+                        MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                        Margin="0,4,0,0"
+                        Padding="4"
+                        Background="{DynamicResource Brush.InputBackground}"
+                        BorderBrush="{DynamicResource Brush.Border}"
+                        BorderThickness="{DynamicResource Border.Thickness}"
+                        CornerRadius="{DynamicResource Radius.Control}">
+                    <ScrollViewer SnapsToDevicePixels="True">
+                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                    </ScrollViewer>
+                </Border>
+            </Popup>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="HasItems" Value="False">
+                <Setter TargetName="DropDownBorder" Property="MinHeight" Value="40" />
+            </Trigger>
+            <Trigger Property="IsEditable" Value="True">
+                <Setter Property="IsTabStop" Value="False" />
+                <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" />
+                <Setter TargetName="ContentSite" Property="Visibility" Value="Hidden" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.TextMuted}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter TargetName="FocusRing" Property="Opacity" Value="1" />
+            </Trigger>
+            <Trigger Property="IsDropDownOpen" Value="True">
+                <Setter TargetName="FocusRing" Property="Opacity" Value="1" />
+            </Trigger>
+            <Trigger Property="Validation.HasError" Value="True">
+                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.Danger}" />
+                <Setter TargetName="FocusRing" Property="BorderBrush" Value="{DynamicResource Brush.Danger}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.DisabledBackground}" />
+                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.DisabledBorder}" />
+                <Setter TargetName="FocusRing" Property="Opacity" Value="0" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.DisabledForeground}" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="Style.Input.ComboBox" TargetType="ComboBox" BasedOn="{StaticResource Style.Input.Base}">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="MaxDropDownHeight" Value="260" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource Style.Input.ComboBoxItem}" />
+        <Setter Property="Template" Value="{StaticResource Template.Input.ComboBox}" />
+    </Style>
+
+    <!-- ============================ CHECKBOX ============================ -->
+
+    <ControlTemplate x:Key="Template.Input.CheckBox" TargetType="{x:Type CheckBox}">
+        <Grid Background="Transparent" SnapsToDevicePixels="True">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid Width="18" Height="18" VerticalAlignment="Center">
+                <Border x:Name="Box"
+                        Background="{DynamicResource Brush.InputBackground}"
+                        BorderBrush="{DynamicResource Brush.Border}"
+                        BorderThickness="1.5"
+                        CornerRadius="4" />
+                <Border x:Name="Overlay"
+                        Background="{DynamicResource Brush.Overlay}"
+                        CornerRadius="4"
+                        IsHitTestVisible="False"
+                        Opacity="0" />
+                <Path x:Name="CheckMark"
+                      Margin="3"
+                      Data="M 0 5 L 4 9 L 12 0"
+                      Stretch="Uniform"
+                      Stroke="{DynamicResource Brush.TextOnAccent}"
+                      StrokeThickness="2"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"
+                      StrokeLineJoin="Round"
+                      Visibility="Collapsed" />
+                <Rectangle x:Name="IndeterminateMark"
+                           Width="8"
+                           Height="2"
+                           Fill="{DynamicResource Brush.TextOnAccent}"
+                           Visibility="Collapsed" />
+            </Grid>
+            <ContentPresenter x:Name="Content"
+                              Grid.Column="1"
+                              Margin="8,0,0,0"
+                              VerticalAlignment="Center"
+                              RecognizesAccessKey="True" />
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="HasContent" Value="False">
+                <Setter TargetName="Content" Property="Margin" Value="0" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.TextMuted}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Brush.AccentPrimary}" />
+                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.AccentPrimary}" />
+                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="{x:Null}">
+                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Brush.AccentPrimary}" />
+                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.AccentPrimary}" />
+                <Setter TargetName="IndeterminateMark" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Overlay" Property="Opacity" Value="{DynamicResource Opacity.Pressed}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Brush.DisabledBackground}" />
+                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.DisabledBorder}" />
+                <Setter TargetName="CheckMark" Property="Stroke" Value="{DynamicResource Brush.DisabledForeground}" />
+                <Setter TargetName="IndeterminateMark" Property="Fill" Value="{DynamicResource Brush.DisabledForeground}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.DisabledForeground}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="Style.Input.CheckBox" TargetType="CheckBox">
+        <Setter Property="FontFamily" Value="{DynamicResource Font.Primary}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource Style.FocusVisual}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template" Value="{StaticResource Template.Input.CheckBox}" />
+    </Style>
+
+    <!-- ============================ RADIOBUTTON ============================ -->
+
+    <ControlTemplate x:Key="Template.Input.RadioButton" TargetType="{x:Type RadioButton}">
+        <Grid Background="Transparent" SnapsToDevicePixels="True">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid Width="18" Height="18" VerticalAlignment="Center">
+                <Ellipse x:Name="Ring"
+                         Fill="{DynamicResource Brush.InputBackground}"
+                         Stroke="{DynamicResource Brush.Border}"
+                         StrokeThickness="1.5" />
+                <Ellipse x:Name="Overlay"
+                         Fill="{DynamicResource Brush.Overlay}"
+                         IsHitTestVisible="False"
+                         Opacity="0" />
+                <Ellipse x:Name="Dot"
+                         Width="8"
+                         Height="8"
+                         Fill="{DynamicResource Brush.AccentPrimary}"
+                         Visibility="Collapsed" />
+            </Grid>
+            <ContentPresenter x:Name="Content"
+                              Grid.Column="1"
+                              Margin="8,0,0,0"
+                              VerticalAlignment="Center"
+                              RecognizesAccessKey="True" />
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="HasContent" Value="False">
+                <Setter TargetName="Content" Property="Margin" Value="0" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Brush.TextMuted}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Brush.AccentPrimary}" />
+                <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Overlay" Property="Opacity" Value="{DynamicResource Opacity.Pressed}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Ring" Property="Fill" Value="{DynamicResource Brush.DisabledBackground}" />
+                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Brush.DisabledBorder}" />
+                <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Brush.DisabledForeground}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.DisabledForeground}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="Style.Input.RadioButton" TargetType="RadioButton">
+        <Setter Property="FontFamily" Value="{DynamicResource Font.Primary}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource Style.FocusVisual}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template" Value="{StaticResource Template.Input.RadioButton}" />
+    </Style>
+
 </ResourceDictionary>
