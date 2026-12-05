@@ -1,0 +1,36 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        КОНТЕЙНЕРИ:
+          Style.Window  - звичайне вікно (фон, шрифт, мінімальний розмір)
+          Style.Dialog  - діалог / модальне вікно (менший мінімальний розмір; WindowStartupLocation="CenterOwner" задавати у самому вікні)
+          Style.Card    - біла-кремова "картка" для груп елементів
+        Використання: <Window Style="{StaticResource Style.Window}" ...>
+    -->
+
+    <Style x:Key="Style.Window" TargetType="Window">
+        <Setter Property="Background" Value="{DynamicResource Brush.WindowBackground}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+        <Setter Property="FontFamily" Value="{DynamicResource Font.Primary}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}" />
+        <Setter Property="MinWidth" Value="{DynamicResource Window.MinWidth}" />
+        <Setter Property="MinHeight" Value="{DynamicResource Window.MinHeight}" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+    </Style>
+
+    <Style x:Key="Style.Dialog" TargetType="Window" BasedOn="{StaticResource Style.Window}">
+        <Setter Property="MinWidth" Value="{DynamicResource Dialog.MinWidth}" />
+        <Setter Property="MinHeight" Value="{DynamicResource Dialog.MinHeight}" />
+    </Style>
+
+    <Style x:Key="Style.Card" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Brush.CardBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource Border.Thickness}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Radius.Card}" />
+        <Setter Property="Padding" Value="{DynamicResource Padding.Card}" />
+    </Style>
+
+</ResourceDictionary>
