@@ -31,6 +31,18 @@
         <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
     </Style>
 
+    <Style x:Key="Style.Text.FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource Style.Text.Body}">
+        <Setter Property="FontSize" Value="{DynamicResource FontSize.Small}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style x:Key="Style.Text.OnAccent" TargetType="TextBlock" BasedOn="{StaticResource Style.Text.Body}">
+        <Setter Property="FontSize" Value="{DynamicResource FontSize.Small}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextOnAccent}" />
+        <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+
     <Style x:Key="Style.Text.Error" TargetType="TextBlock" BasedOn="{StaticResource Style.Text.Body}">
         <Setter Property="FontSize" Value="{DynamicResource FontSize.Small}" />
         <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" />

@@ -32,9 +32,6 @@
         інакше вони перестануть виглядати однаково.
     -->
 
-    <!-- ============================ СПІЛЬНЕ ============================ -->
-
-    <!-- Прибирає стандартну червону рамку WPF: помилка показується тригером у шаблоні. -->
     <ControlTemplate x:Key="Template.Input.NoValidationAdorner">
         <AdornedElementPlaceholder />
     </ControlTemplate>
@@ -60,8 +57,6 @@
             </Trigger>
         </Style.Triggers>
     </Style>
-
-    <!-- ============================ TEXTBOX ============================ -->
 
     <ControlTemplate x:Key="Template.Input.TextBox" TargetType="{x:Type TextBox}">
         <Grid SnapsToDevicePixels="True">
@@ -134,8 +129,6 @@
         <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
     </Style>
 
-    <!-- ============================ ПОШУК ============================ -->
-
     <ControlTemplate x:Key="Template.Input.Search" TargetType="{x:Type TextBox}">
         <Grid SnapsToDevicePixels="True">
             <Border x:Name="Chrome"
@@ -207,8 +200,7 @@
         <Setter Property="Tag" Value="Пошук..." />
         <Setter Property="Template" Value="{StaticResource Template.Input.Search}" />
     </Style>
-
-    <!-- ============================ PASSWORDBOX ============================ -->
+    
 
     <ControlTemplate x:Key="Template.Input.PasswordBox" TargetType="{x:Type PasswordBox}">
         <Grid SnapsToDevicePixels="True">
@@ -257,9 +249,6 @@
         <Setter Property="Template" Value="{StaticResource Template.Input.PasswordBox}" />
     </Style>
 
-    <!-- ============================ COMBOBOX ============================ -->
-
-    <!-- Прозора кнопка на всю ширину ComboBox: клік будь-де відкриває список, справа стрілка. -->
     <ControlTemplate x:Key="Template.Input.ComboBoxToggle" TargetType="{x:Type ToggleButton}">
         <Grid Background="Transparent">
             <Grid.ColumnDefinitions>
@@ -290,7 +279,6 @@
         </ControlTemplate.Triggers>
     </ControlTemplate>
 
-    <!-- Текстове поле всередині ComboBox з IsEditable="True": без власної рамки. -->
     <Style x:Key="Style.Input.ComboBoxEditable" TargetType="TextBox">
         <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="Background" Value="Transparent" />
@@ -457,7 +445,6 @@
         <Setter Property="Template" Value="{StaticResource Template.Input.ComboBox}" />
     </Style>
 
-    <!-- ============================ CHECKBOX ============================ -->
 
     <ControlTemplate x:Key="Template.Input.CheckBox" TargetType="{x:Type CheckBox}">
         <Grid Background="Transparent" SnapsToDevicePixels="True">
@@ -541,7 +528,6 @@
         <Setter Property="Template" Value="{StaticResource Template.Input.CheckBox}" />
     </Style>
 
-    <!-- ============================ RADIOBUTTON ============================ -->
 
     <ControlTemplate x:Key="Template.Input.RadioButton" TargetType="{x:Type RadioButton}">
         <Grid Background="Transparent" SnapsToDevicePixels="True">

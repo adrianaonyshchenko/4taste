@@ -27,6 +27,13 @@
     <sys:Double x:Key="Dialog.MinWidth">420</sys:Double>
     <sys:Double x:Key="Dialog.MinHeight">260</sys:Double>
 
+    <Thickness x:Key="Padding.InputWithIcon">10,6,40,6</Thickness>
+    <Thickness x:Key="Padding.Placeholder">12,0,0,0</Thickness>
+    <Thickness x:Key="Margin.Label">4,0,0,4</Thickness>
+
+    <sys:Double x:Key="Size.Avatar">80</sys:Double>
+    <sys:Double x:Key="Width.CardMax">560</sys:Double>
+
     <sys:Double x:Key="Opacity.Hover">0.08</sys:Double>
     <sys:Double x:Key="Opacity.Pressed">0.18</sys:Double>
 

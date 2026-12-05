@@ -29,7 +29,7 @@
             </Setter.Value>
         </Setter>
     </Style>
-    
+
     <ControlTemplate x:Key="Template.Button.Rect" TargetType="{x:Type Button}">
         <Grid SnapsToDevicePixels="True">
             <Border x:Name="Chrome"
@@ -54,7 +54,6 @@
             <Trigger Property="IsPressed" Value="True">
                 <Setter TargetName="Overlay" Property="Opacity" Value="{DynamicResource Opacity.Pressed}" />
             </Trigger>
-            
             <Trigger Property="IsEnabled" Value="False">
                 <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.DisabledBackground}" />
                 <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.DisabledBorder}" />
@@ -112,7 +111,7 @@
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="UseLayoutRounding" Value="True" />
     </Style>
-
+    
     <Style x:Key="Style.Button.Rect" TargetType="Button" BasedOn="{StaticResource Style.Button.Base}">
         <Setter Property="MinHeight" Value="{DynamicResource Height.Control}" />
         <Setter Property="MinWidth" Value="{DynamicResource Width.ButtonMin}" />
@@ -147,6 +146,26 @@
         <Setter Property="Background" Value="{DynamicResource Brush.AccentPrimary}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentPrimary}" />
         <Setter Property="Foreground" Value="{DynamicResource Brush.TextOnAccent}" />
+        <Setter Property="Template" Value="{StaticResource Template.Button.Round}" />
+    </Style>
+
+    <Style x:Key="Style.Button.Ghost" TargetType="Button" BasedOn="{StaticResource Style.Button.Rect}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.AccentPrimary}" />
+    </Style>
+
+    <Style x:Key="Style.Button.GhostDanger" TargetType="Button" BasedOn="{StaticResource Style.Button.Ghost}">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" />
+    </Style>
+
+    <Style x:Key="Style.Button.IconFlat" TargetType="Button" BasedOn="{StaticResource Style.Button.Base}">
+        <Setter Property="Width" Value="{DynamicResource Size.IconButton}" />
+        <Setter Property="Height" Value="{DynamicResource Size.IconButton}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
         <Setter Property="Template" Value="{StaticResource Template.Button.Round}" />
     </Style>
 
