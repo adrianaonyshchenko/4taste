@@ -1,7 +1,6 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using FourTaste.ApplicationCore.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -25,16 +24,6 @@ namespace FourTaste.WPF
         {
             this.InitializeComponent();
             this.authService = authService ?? throw new ArgumentNullException(nameof(authService));
-        }
-
-        private void EmailTextBox_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            if (this.EmailPlaceholder != null)
-            {
-                this.EmailPlaceholder.Visibility = this.EmailTextBox.Text.Length > 0
-                    ? Visibility.Collapsed
-                    : Visibility.Visible;
-            }
         }
 
         private void PasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
@@ -105,6 +94,7 @@ namespace FourTaste.WPF
             this.UpdatePasswordPlaceholder();
         }
 
+        // Enter тепер обробляє IsDefault="True" на кнопці LoginButton.
         private async void LoginButton_Click(object sender, RoutedEventArgs e)
         {
             this.LoginButton.IsEnabled = false;
@@ -118,11 +108,11 @@ namespace FourTaste.WPF
 
                 if (loginResult.IsFailure)
                 {
-                    MessageBox.Show(loginResult.Error, "Помилка входу", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(this, loginResult.Error, "Помилка входу", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
-                MessageBox.Show("Успішний вхід у систему!", "Вітаємо", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(this, "Успішний вхід у систему!", "Вітаємо", MessageBoxButton.OK, MessageBoxImage.Information);
 
                 await WarningNotifier.ShowUnreadAsync();
 
@@ -132,15 +122,6 @@ namespace FourTaste.WPF
             finally
             {
                 this.LoginButton.IsEnabled = true;
-            }
-        }
-
-        private void Window_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Key == Key.Enter)
-            {
-                e.Handled = true;
-                this.LoginButton_Click(this.LoginButton, new RoutedEventArgs());
             }
         }
 
