@@ -1,0 +1,33 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <CornerRadius x:Key="Radius.Control">8</CornerRadius>
+    <CornerRadius x:Key="Radius.Card">12</CornerRadius>
+    <CornerRadius x:Key="Radius.Round">100</CornerRadius>
+
+    <Thickness x:Key="Border.Thickness">1</Thickness>
+
+    <Thickness x:Key="Padding.Button">16,6</Thickness>
+    <Thickness x:Key="Padding.Input">10,6</Thickness>
+    <Thickness x:Key="Padding.Card">16</Thickness>
+    <Thickness x:Key="Padding.Page">24</Thickness>
+
+    <Thickness x:Key="Margin.Field">0,0,0,12</Thickness>
+    <Thickness x:Key="Margin.Section">0,0,0,24</Thickness>
+    <Thickness x:Key="Margin.ButtonGap">0,0,8,0</Thickness>
+
+    <sys:Double x:Key="Height.Control">36</sys:Double>
+    <sys:Double x:Key="Width.ButtonMin">88</sys:Double>
+    <sys:Double x:Key="Size.IconButton">32</sys:Double>
+    <sys:Double x:Key="Width.FormMax">420</sys:Double>
+
+    <sys:Double x:Key="Window.MinWidth">900</sys:Double>
+    <sys:Double x:Key="Window.MinHeight">600</sys:Double>
+    <sys:Double x:Key="Dialog.MinWidth">420</sys:Double>
+    <sys:Double x:Key="Dialog.MinHeight">260</sys:Double>
+
+    <sys:Double x:Key="Opacity.Hover">0.08</sys:Double>
+    <sys:Double x:Key="Opacity.Pressed">0.18</sys:Double>
+
+</ResourceDictionary>
