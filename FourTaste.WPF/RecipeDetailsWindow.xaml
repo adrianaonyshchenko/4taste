@@ -71,33 +71,35 @@
                                 <ItemsControl x:Name="IngredientsItemsControl" ItemsSource="{Binding Ingredients}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border Margin="0,3" Background="{DynamicResource Brush.BgInput}" CornerRadius="8" Padding="8,6">
+                                            <Border Margin="0,3" Background="{DynamicResource Brush.InputBackground}"
+                                                    CornerRadius="{DynamicResource Radius.Control}" Padding="10,6">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
                                                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                            <TextBlock Text="⚠ " Foreground="#D93829" FontWeight="Bold" FontSize="13"
+                                                        <DockPanel>
+                                                            <TextBlock Text="⚠" DockPanel.Dock="Left" Margin="0,0,4,0" FontWeight="Bold"
+                                                                       Foreground="{DynamicResource Brush.Danger}" VerticalAlignment="Center"
                                                                        Visibility="{Binding AllergenWarningVisibility}"
                                                                        ToolTip="Алерген для вашого профілю"/>
-                                                            <TextBlock Text="{Binding Name}" Foreground="{Binding TextColor}"
-                                                                       FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                                                        </StackPanel>
-                                                        <StackPanel Orientation="Horizontal" Visibility="{Binding SubstitutedBadgeVisibility}" Margin="0,3,0,0">
-                                                            <Border Background="#2E7D32" CornerRadius="6" Padding="6,1" Margin="0,0,6,0">
-                                                                <TextBlock Text="замінено" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                                                            <TextBlock Text="{Binding Name}" Style="{DynamicResource Style.Text.IngredientName}"/>
+                                                        </DockPanel>
+                                                        <WrapPanel Visibility="{Binding SubstitutedBadgeVisibility}" Margin="0,4,0,0">
+                                                            <Border Style="{DynamicResource Style.Badge}" Background="{DynamicResource Brush.Success}"
+                                                                    HorizontalAlignment="Left" Margin="0,0,8,0">
+                                                                <TextBlock Text="замінено" Style="{DynamicResource Style.Text.OnAccent}"/>
                                                             </Border>
                                                             <Button Content="↩ повернути" Style="{StaticResource TextLinkButton}"
                                                                     Click="RevertSubstitutionButton_Click" Tag="{Binding}"
-                                                                    Foreground="{DynamicResource Brush.TextMuted}" FontSize="11" ToolTip="Скасувати заміну та повернути оригінал"/>
-                                                        </StackPanel>
+                                                                    Foreground="{DynamicResource Brush.TextMuted}" FontSize="{DynamicResource FontSize.Small}"
+                                                                    VerticalAlignment="Center"
+                                                                    ToolTip="Скасувати заміну та повернути оригінал"/>
+                                                        </WrapPanel>
                                                     </StackPanel>
-                                                    <Border Grid.Column="1" Background="{DynamicResource Brush.AccentPrimary}" CornerRadius="10"
-                                                            Padding="8,2" VerticalAlignment="Center" Margin="6,0,0,0">
-                                                        <TextBlock Text="{Binding Amount}" Foreground="White"
-                                                                   FontSize="12" FontWeight="Bold"/>
+                                                    <Border Grid.Column="1" Style="{DynamicResource Style.Badge}" Margin="8,0,0,0">
+                                                        <TextBlock Text="{Binding Amount}" Style="{DynamicResource Style.Text.OnAccent}"/>
                                                     </Border>
                                                 </Grid>
                                             </Border>
@@ -115,8 +117,13 @@
                     </Border>
                 </Grid>
 
-                <Border Grid.Column="1" x:Name="SubstitutePanel" Width="330" Background="{DynamicResource Brush.BgPanel}" CornerRadius="14"
-                        Padding="15" Margin="0,0,20,0" Visibility="Collapsed">
+                <!-- ПАНЕЛЬ ЗАМІННИКІВ АЛЕРГЕНІВ: відкривається кнопкою "Знайти замінник алергену".
+                     Стани (завантаження / помилка / порожньо / список) перемикаються в коді через Visibility. -->
+                <Border Grid.Column="1" x:Name="SubstitutePanel" Width="330"
+                        Background="{DynamicResource Brush.WindowBackground}"
+                        CornerRadius="{DynamicResource Radius.Card}"
+                        Padding="{DynamicResource Padding.Card}"
+                        Margin="0,0,20,0" Visibility="Collapsed">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -126,81 +133,109 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <Grid Grid.Row="0" Margin="0,0,0,10">
-                            <TextBlock Text="Замінити" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Brush.TextDark}" VerticalAlignment="Center"/>
-                            <Button x:Name="CloseSubstitutePanelButton" Content="✕" Width="28" Height="28"
-                                    HorizontalAlignment="Right" VerticalAlignment="Center"
-                                    Style="{DynamicResource Style.Button.Secondary}"
-                                    Click="CloseSubstitutePanelButton_Click" ToolTip="Закрити панель">
-                                <Button.Resources>
-                                    <Style TargetType="Border">
-                                        <Setter Property="CornerRadius" Value="14"/>
-                                    </Style>
-                                </Button.Resources>
-                            </Button>
-                        </Grid>
+                        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                            <Button x:Name="CloseSubstitutePanelButton" DockPanel.Dock="Right"
+                                    Content="✕"
+                                    Style="{DynamicResource Style.Button.IconFlat}"
+                                    ToolTip="Закрити панель"
+                                    Click="CloseSubstitutePanelButton_Click"/>
+                            <TextBlock Text="Безпечна заміна" Style="{DynamicResource Style.Text.SectionHeader}" VerticalAlignment="Center"/>
+                        </DockPanel>
 
-                        <Border Grid.Row="1" Background="{DynamicResource Brush.BgInput}" CornerRadius="10" Padding="10,8" Margin="0,0,0,12">
-                            <StackPanel>
-                                <TextBlock Text="Алерген в рецепті:" FontSize="11" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,0,0,2"/>
-                                <ComboBox x:Name="AllergenicIngredientsComboBox" DisplayMemberPath="Name" SelectedValuePath="Id"
-                                          SelectionChanged="AllergenicIngredientsComboBox_SelectionChanged"
-                                          Style="{DynamicResource Style.Input.ComboBox}"
-                                          FontSize="14" FontWeight="Bold" Foreground="#D93829" Margin="0,0,0,4"/>
-                                <TextBlock x:Name="SelectedAllergenNameTextBlock" Text="Алерген" FontSize="15" FontWeight="Bold"
-                                           Foreground="#D93829" Visibility="Collapsed"/>
-                            </StackPanel>
-                        </Border>
+                        <StackPanel Grid.Row="1" Margin="0,0,0,12">
+                            <TextBlock Text="Алерген у рецепті" Style="{DynamicResource Style.Text.FieldLabel}"
+                                       Margin="{DynamicResource Margin.Label}"/>
+                            <ComboBox x:Name="AllergenicIngredientsComboBox" DisplayMemberPath="Name" SelectedValuePath="Id"
+                                      Style="{DynamicResource Style.Input.ComboBox}"
+                                      SelectionChanged="AllergenicIngredientsComboBox_SelectionChanged"/>
+                            <Border x:Name="SelectedAllergenBorder"
+                                    Background="{DynamicResource Brush.InputBackground}"
+                                    BorderBrush="{DynamicResource Brush.Danger}"
+                                    BorderThickness="{DynamicResource Border.Thickness}"
+                                    CornerRadius="{DynamicResource Radius.Control}"
+                                    Padding="{DynamicResource Padding.Input}"
+                                    Visibility="{Binding Visibility, ElementName=SelectedAllergenNameTextBlock}">
+                                <DockPanel>
+                                    <TextBlock Text="⚠" DockPanel.Dock="Left" Margin="0,0,6,0" FontWeight="Bold"
+                                               Foreground="{DynamicResource Brush.Danger}"/>
+                                    <TextBlock x:Name="SelectedAllergenNameTextBlock" Text="Алерген"
+                                               Style="{DynamicResource Style.Text.Body}" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Brush.Danger}" Visibility="Collapsed"/>
+                                </DockPanel>
+                            </Border>
+                        </StackPanel>
 
-                        <Grid Grid.Row="2" Margin="0,0,0,10">
+                        <Grid Grid.Row="2" Margin="0,0,0,12">
                             <StackPanel x:Name="SubstituteLoadingPanel" Style="{DynamicResource Style.State.LoadingPanel}" Visibility="Collapsed">
-                                <ProgressBar IsIndeterminate="True" Width="140" Height="6" Margin="0,0,0,10"/>
+                                <ProgressBar IsIndeterminate="True" Width="140" Height="6" Margin="0,0,0,10"
+                                             Foreground="{DynamicResource Brush.AccentGold}"
+                                             Background="{DynamicResource Brush.InputBackground}" BorderThickness="0"/>
                                 <TextBlock Text="Шукаємо безпечні замінники..." Style="{DynamicResource Style.State.LoadingText}"/>
                             </StackPanel>
 
-                            <Border x:Name="SubstituteErrorPanel" Background="#FFEBEE" CornerRadius="8" Padding="12" VerticalAlignment="Center" Visibility="Collapsed">
+                            <Border x:Name="SubstituteErrorPanel" VerticalAlignment="Center" Visibility="Collapsed"
+                                    Background="{DynamicResource Brush.InputBackground}"
+                                    BorderBrush="{DynamicResource Brush.Danger}"
+                                    BorderThickness="{DynamicResource Border.Thickness}"
+                                    CornerRadius="{DynamicResource Radius.Control}" Padding="12">
                                 <StackPanel>
-                                    <TextBlock Text="⚠ Помилка завантаження" FontWeight="Bold" Foreground="#D93829" FontSize="13" Margin="0,0,0,4"/>
-                                    <TextBlock x:Name="SubstituteErrorTextBlock" Text="Не вдалося отримати замінники." Foreground="{DynamicResource Brush.TextMuted}" FontSize="12" TextWrapping="Wrap"/>
-                                    <Button Content="Спробувати знову" Style="{DynamicResource Style.Button.Secondary}" Height="32" Margin="0,8,0,0"
+                                    <TextBlock Text="⚠ Помилка завантаження" Style="{DynamicResource Style.Text.Body}"
+                                               FontWeight="Bold" Foreground="{DynamicResource Brush.Danger}" Margin="0,0,0,4"/>
+                                    <TextBlock x:Name="SubstituteErrorTextBlock" Text="Не вдалося отримати замінники."
+                                               Style="{DynamicResource Style.Text.Muted}"/>
+                                    <Button Content="Спробувати знову" Style="{DynamicResource Style.Button.Secondary}"
+                                            HorizontalAlignment="Left" Margin="0,10,0,0"
                                             Click="RetrySubstituteButton_Click"/>
                                 </StackPanel>
                             </Border>
 
-                            <Border x:Name="SubstituteEmptyPanel" Background="{DynamicResource Brush.BgInput}" CornerRadius="8" Padding="14" VerticalAlignment="Center" Visibility="Collapsed">
-                                <StackPanel HorizontalAlignment="Center">
-                                    <TextBlock Text="ℹ️" FontSize="24" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                                    <TextBlock Text="Безпечних замінників для цього інгредієнта не знайдено."
-                                               Foreground="{DynamicResource Brush.TextMuted}" FontSize="13" TextAlignment="Center" TextWrapping="Wrap"/>
-                                </StackPanel>
+                            <Border x:Name="SubstituteEmptyPanel" VerticalAlignment="Center" Visibility="Collapsed"
+                                    Background="{DynamicResource Brush.InputBackground}"
+                                    CornerRadius="{DynamicResource Radius.Control}" Padding="14">
+                                <TextBlock Text="Безпечних замінників для цього інгредієнта не знайдено."
+                                           Style="{DynamicResource Style.Text.Muted}" FontSize="{DynamicResource FontSize.Body}"
+                                           TextAlignment="Center"/>
                             </Border>
 
                             <ScrollViewer x:Name="SubstituteListScrollViewer" VerticalScrollBarVisibility="Auto">
                                 <ItemsControl x:Name="SubstituteOptionsItemsControl">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border Background="{DynamicResource Brush.BgInput}" CornerRadius="10" Padding="10" Margin="0,0,0,8"
-                                                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                        <ColumnDefinition Width="*"/>
-                                                    </Grid.ColumnDefinitions>
-                                                    <RadioButton Grid.Column="0" GroupName="SubstitutesGroup"
-                                                                 IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                                                 Checked="SubstituteRadioButton_Checked"
-                                                                 VerticalAlignment="Top" Margin="0,2,8,0"
-                                                                 AutomationProperties.Name="{Binding Name}"/>
-                                                    <StackPanel Grid.Column="1">
-                                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="14"
-                                                                   Foreground="{DynamicResource Brush.TextDark}" TextWrapping="Wrap"/>
-                                                        <TextBlock Text="{Binding DisplayDetails}" FontSize="12"
-                                                                   Foreground="#2E7D32" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                                                        <TextBlock Text="{Binding Note}" FontSize="11" Foreground="{DynamicResource Brush.TextMuted}"
-                                                                   TextWrapping="Wrap" Margin="0,2,0,0"
-                                                                   Visibility="{Binding NoteVisibility}"/>
+                                            <!-- Картка варіанта: обрана картка підсвічується рамкою акценту (DataTrigger на IsSelected). -->
+                                            <Border Padding="10" Margin="0,0,0,8"
+                                                    CornerRadius="{DynamicResource Radius.Control}">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="{DynamicResource Brush.InputBackground}"/>
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+                                                        <Setter Property="BorderThickness" Value="1"/>
+                                                        <Style.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource Brush.TextMuted}"/>
+                                                            </Trigger>
+                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentPrimary}"/>
+                                                                <Setter Property="BorderThickness" Value="2"/>
+                                                                <Setter Property="Background" Value="{DynamicResource Brush.CardBackground}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <RadioButton GroupName="SubstitutesGroup"
+                                                             Style="{DynamicResource Style.Input.RadioButton}"
+                                                             IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                             Checked="SubstituteRadioButton_Checked"
+                                                             HorizontalContentAlignment="Stretch"
+                                                             AutomationProperties.Name="{Binding Name}">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Name}" Style="{DynamicResource Style.Text.Body}" FontWeight="Bold"/>
+                                                        <TextBlock Text="{Binding DisplayDetails}" Style="{DynamicResource Style.Text.Body}"
+                                                                   FontSize="{DynamicResource FontSize.Small}" FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource Brush.Success}" Margin="0,2,0,0"/>
+                                                        <TextBlock Text="{Binding Note}" Style="{DynamicResource Style.Text.Muted}"
+                                                                   Margin="0,2,0,0" Visibility="{Binding NoteVisibility}"/>
                                                     </StackPanel>
-                                                </Grid>
+                                                </RadioButton>
                                             </Border>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
@@ -208,16 +243,18 @@
                             </ScrollViewer>
                         </Grid>
 
-                        <Border Grid.Row="3" Background="#FFF8E1" CornerRadius="6" Padding="8,5" Margin="0,0,0,10">
-                            <TextBlock Text="⚠ Перевіряйте склад продуктів на упаковці" FontSize="11"
-                                       Foreground="{DynamicResource Brush.TextMuted}" TextAlignment="Center" TextWrapping="Wrap"/>
+                        <Border Grid.Row="3" Margin="0,0,0,12" Padding="8,6"
+                                Background="{DynamicResource Brush.InputBackground}"
+                                BorderBrush="{DynamicResource Brush.AccentGold}"
+                                BorderThickness="{DynamicResource Border.Thickness}"
+                                CornerRadius="{DynamicResource Radius.Control}">
+                            <TextBlock Text="⚠ Перевіряйте склад продуктів на упаковці"
+                                       Style="{DynamicResource Style.Text.Muted}" TextAlignment="Center"/>
                         </Border>
 
-                        <Grid Grid.Row="4">
-                            <Button x:Name="SaveSubstitutionButton" Content="Зберегти"
-                                    Style="{DynamicResource Style.Button.Primary}"
-                                    Height="40" IsEnabled="False" Click="SaveSubstitutionButton_Click"/>
-                        </Grid>
+                        <Button Grid.Row="4" x:Name="SaveSubstitutionButton" Content="Застосувати заміну"
+                                Style="{DynamicResource Style.Button.Primary}"
+                                IsEnabled="False" Click="SaveSubstitutionButton_Click"/>
                     </Grid>
                 </Border>
 

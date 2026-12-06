@@ -130,7 +130,7 @@ namespace FourTaste.WPF
                 CuisineComboBox.Text = recipe.Cuisine;
             }
 
-            StatusComboBox.SelectedIndex = recipe.IsPublic ? 1 : 0;
+            PrivateToggle.IsChecked = !recipe.IsPublic;
 
             _servings = recipe.Servings > 0 ? recipe.Servings : 1;
             UpdateServingsDisplay();
@@ -202,16 +202,6 @@ namespace FourTaste.WPF
         private void UpdateServingsDisplay()
         {
             ServingsTextBlock.Text = FormatServingsText(_servings);
-        }
-
-        private void TitleTextBox_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            if (TitlePlaceholder != null)
-            {
-                TitlePlaceholder.Visibility = string.IsNullOrWhiteSpace(TitleTextBox.Text)
-                    ? Visibility.Visible
-                    : Visibility.Collapsed;
-            }
         }
 
         private void ChangePhotoButton_Click(object sender, RoutedEventArgs e)
@@ -322,7 +312,7 @@ namespace FourTaste.WPF
             string time = TimeTextBox.Text?.Trim() ?? string.Empty;
             string category = CategoryComboBox.SelectedItem?.ToString() ?? CategoryComboBox.Text?.Trim() ?? string.Empty;
             string cuisine = CuisineComboBox.SelectedItem?.ToString() ?? CuisineComboBox.Text?.Trim() ?? string.Empty;
-            bool isPublic = StatusComboBox.SelectedIndex == 1;
+            bool isPublic = PrivateToggle.IsChecked != true;
 
             if (string.IsNullOrWhiteSpace(title))
             {

@@ -10,6 +10,8 @@
           Style.Input.ComboBox     - випадаючий список (підтримує і IsEditable="True")
           Style.Input.CheckBox     - прапорець
           Style.Input.RadioButton  - перемикач (варіант із групи)
+          Style.Input.Chip         - тег-чіпс на ToggleButton (увімк./вимк., напр. "Приватний")
+          Style.Input.Calendar     - календар (вибір дати)
         Template.* та Style.Input.ComboBoxItem / Style.Input.ComboBoxEditable - службові,
         у вікнах напряму не використовувати.
 
@@ -82,8 +84,8 @@
                        Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
                        TextTrimming="CharacterEllipsis"
                        Visibility="Collapsed" />
+            <!-- Без Margin: Padding поля WPF сам застосовує всередині PART_ContentHost. -->
             <ScrollViewer x:Name="PART_ContentHost"
-                          Margin="{TemplateBinding Padding}"
                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                           Focusable="False"
                           HorizontalScrollBarVisibility="Hidden"
@@ -142,38 +144,32 @@
                     CornerRadius="{DynamicResource Radius.Control}"
                     IsHitTestVisible="False"
                     Opacity="0" />
-            <Grid Margin="{TemplateBinding Padding}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <TextBlock x:Name="Icon"
-                           Grid.Column="0"
-                           Margin="0,0,8,0"
-                           VerticalAlignment="Center"
-                           FontFamily="Segoe MDL2 Assets"
-                           FontSize="{DynamicResource FontSize.Body}"
-                           Foreground="{DynamicResource Brush.TextMuted}"
-                           IsHitTestVisible="False"
-                           Text="&#xE721;" />
-                <TextBlock x:Name="Placeholder"
-                           Grid.Column="1"
-                           Padding="2,0,0,0"
-                           VerticalAlignment="Center"
-                           Foreground="{DynamicResource Brush.TextMuted}"
-                           FontStyle="Italic"
-                           IsHitTestVisible="False"
-                           Opacity="0.8"
-                           Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
-                           TextTrimming="CharacterEllipsis"
-                           Visibility="Collapsed" />
-                <ScrollViewer x:Name="PART_ContentHost"
-                              Grid.Column="1"
-                              VerticalAlignment="Center"
-                              Focusable="False"
-                              HorizontalScrollBarVisibility="Hidden"
-                              VerticalScrollBarVisibility="Hidden" />
-            </Grid>
+            <!-- Лупа стоїть у лівому відступі: Padding стилю Search зліва більший (див. Style.Input.Search). -->
+            <TextBlock x:Name="Icon"
+                       Margin="12,0,0,0"
+                       HorizontalAlignment="Left"
+                       VerticalAlignment="Center"
+                       FontFamily="Segoe MDL2 Assets"
+                       FontSize="{DynamicResource FontSize.Body}"
+                       Foreground="{DynamicResource Brush.TextMuted}"
+                       IsHitTestVisible="False"
+                       Text="&#xE721;" />
+            <TextBlock x:Name="Placeholder"
+                       Margin="{TemplateBinding Padding}"
+                       Padding="2,0,0,0"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource Brush.TextMuted}"
+                       FontStyle="Italic"
+                       IsHitTestVisible="False"
+                       Opacity="0.8"
+                       Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                       TextTrimming="CharacterEllipsis"
+                       Visibility="Collapsed" />
+            <ScrollViewer x:Name="PART_ContentHost"
+                          VerticalAlignment="Center"
+                          Focusable="False"
+                          HorizontalScrollBarVisibility="Hidden"
+                          VerticalScrollBarVisibility="Hidden" />
         </Grid>
         <ControlTemplate.Triggers>
             <Trigger Property="Text" Value="">
@@ -198,6 +194,7 @@
 
     <Style x:Key="Style.Input.Search" TargetType="TextBox" BasedOn="{StaticResource Style.Input.TextBox}">
         <Setter Property="Tag" Value="Пошук..." />
+        <Setter Property="Padding" Value="34,6,10,6" />
         <Setter Property="Template" Value="{StaticResource Template.Input.Search}" />
     </Style>
     
@@ -216,7 +213,6 @@
                     IsHitTestVisible="False"
                     Opacity="0" />
             <ScrollViewer x:Name="PART_ContentHost"
-                          Margin="{TemplateBinding Padding}"
                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                           Focusable="False"
                           HorizontalScrollBarVisibility="Hidden"
@@ -591,5 +587,186 @@
         <Setter Property="UseLayoutRounding" Value="True" />
         <Setter Property="Template" Value="{StaticResource Template.Input.RadioButton}" />
     </Style>
+
+    <ControlTemplate x:Key="Template.Input.Chip" TargetType="{x:Type ToggleButton}">
+        <Grid SnapsToDevicePixels="True">
+            <Border x:Name="Chrome"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{DynamicResource Radius.Round}" />
+            <Border x:Name="Overlay"
+                    Background="{DynamicResource Brush.Overlay}"
+                    CornerRadius="{DynamicResource Radius.Round}"
+                    IsHitTestVisible="False"
+                    Opacity="0" />
+            <StackPanel Margin="{TemplateBinding Padding}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+                <TextBlock x:Name="Check"
+                           Margin="0,0,6,0"
+                           VerticalAlignment="Center"
+                           FontWeight="Bold"
+                           Text="✓"
+                           Visibility="Collapsed" />
+                <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True" />
+            </StackPanel>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.AccentPrimary}" />
+                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.AccentPrimary}" />
+                <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.TextOnAccent}" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Overlay" Property="Opacity" Value="{DynamicResource Opacity.Hover}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Overlay" Property="Opacity" Value="{DynamicResource Opacity.Pressed}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.DisabledBackground}" />
+                <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.DisabledBorder}" />
+                <Setter TargetName="Overlay" Property="Opacity" Value="0" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.DisabledForeground}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="Style.Input.Chip" TargetType="ToggleButton">
+        <Setter Property="FontFamily" Value="{DynamicResource Font.Primary}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.InputBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource Border.Thickness}" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="MinHeight" Value="{DynamicResource Height.Control}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource Style.FocusVisual}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="Template" Value="{StaticResource Template.Input.Chip}" />
+    </Style>
+
+    <!--
+        КАЛЕНДАР: Style.Input.Calendar. Дні - кружечки; сьогодні обведено золотим,
+        обраний день - темний акцент, дні сусіднього місяця приглушені.
+    -->
+    <Style x:Key="Style.Input.CalendarDayButton" TargetType="CalendarDayButton">
+        <Setter Property="FontFamily" Value="{DynamicResource Font.Primary}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSize.Small}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+        <Setter Property="MinWidth" Value="28" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Margin" Value="1" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type CalendarDayButton}">
+                    <Grid>
+                        <Border x:Name="Chrome"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="1.5"
+                                CornerRadius="{DynamicResource Radius.Round}" />
+                        <Border x:Name="Overlay"
+                                Background="{DynamicResource Brush.Overlay}"
+                                CornerRadius="{DynamicResource Radius.Round}"
+                                IsHitTestVisible="False"
+                                Opacity="0" />
+                        <ContentPresenter Margin="4"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsInactive" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.DisabledForeground}" />
+                        </Trigger>
+                        <Trigger Property="IsToday" Value="True">
+                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Brush.AccentGold}" />
+                            <Setter Property="FontWeight" Value="Bold" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Overlay" Property="Opacity" Value="{DynamicResource Opacity.Hover}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.AccentPrimary}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.TextOnAccent}" />
+                        </Trigger>
+                        <Trigger Property="IsBlackedOut" Value="True">
+                            <Setter Property="Opacity" Value="0.4" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.DisabledForeground}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Style.Input.Calendar" TargetType="Calendar">
+        <Setter Property="FontFamily" Value="{DynamicResource Font.Primary}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.InputBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource Border.Thickness}" />
+        <Setter Property="CalendarDayButtonStyle" Value="{StaticResource Style.Input.CalendarDayButton}" />
+    </Style>
+
+    <!--
+        РЯДОК ІНГРЕДІЄНТА у формах рецепта (RecipeIngredientDisplayModel).
+        Колір назви задається DataTrigger-ами: алерген - Brush.Danger, замінений - Brush.Success.
+        Використання: <ItemsControl ItemTemplate="{DynamicResource Template.Recipe.IngredientRow}" />
+    -->
+    <Style x:Key="Style.Text.IngredientName" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{DynamicResource Font.Primary}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSize.Body}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsAllergen}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsSubstituted}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Success}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <DataTemplate x:Key="Template.Recipe.IngredientRow">
+        <Border Margin="0,3"
+                Padding="10,6"
+                Background="{DynamicResource Brush.InputBackground}"
+                CornerRadius="{DynamicResource Radius.Control}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <DockPanel Grid.Column="0">
+                    <TextBlock Margin="0,0,4,0"
+                               DockPanel.Dock="Left"
+                               VerticalAlignment="Center"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource Brush.Danger}"
+                               Text="⚠"
+                               ToolTip="Алерген для вашого профілю"
+                               Visibility="{Binding AllergenWarningVisibility}" />
+                    <TextBlock Style="{StaticResource Style.Text.IngredientName}" Text="{Binding Name}" />
+                </DockPanel>
+                <Border Grid.Column="1" Margin="8,0,0,0" Style="{DynamicResource Style.Badge}">
+                    <TextBlock Style="{DynamicResource Style.Text.OnAccent}" Text="{Binding Amount}" />
+                </Border>
+            </Grid>
+        </Border>
+    </DataTemplate>
 
 </ResourceDictionary>
