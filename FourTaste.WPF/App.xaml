@@ -15,6 +15,9 @@
                 <ResourceDictionary Source="Styles/CardsAndLists.xaml" />
                 <ResourceDictionary Source="Styles/WindowsAndDialogs.xaml" />
                 <ResourceDictionary Source="Styles/Lists.xaml" />
+                <ResourceDictionary Source="Styles/WindowsAndDialogs.xaml"/>
+                <ResourceDictionary Source="Styles/Inputs.xaml"/>
+                <ResourceDictionary Source="Styles/CardsAndLists.xaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
