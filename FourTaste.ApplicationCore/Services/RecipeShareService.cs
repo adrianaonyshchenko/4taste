@@ -59,12 +59,6 @@ namespace FourTaste.ApplicationCore.Services
                 isAdmin = actor?.Role == UserRole.Admin;
             }
 
-            if (!isOwner && !isAdmin)
-            {
-                _logger.Warning("Користувач {UserId} спробував створити посилання для чужого рецепта {RecipeId}.", ownerUserId, recipeId);
-                return Result<string>.Failure("Створювати посилання для приватного доступу може лише автор рецепта або адміністратор.");
-            }
-
             string token = GenerateToken();
             var grant = new RecipeShareGrant
             {
