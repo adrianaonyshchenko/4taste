@@ -226,7 +226,7 @@ namespace FourTaste.WPF
                 string time = TimeTextBox.Text?.Trim() ?? string.Empty;
                 string category = CategoryComboBox.SelectedItem?.ToString() ?? CategoryComboBox.Text?.Trim() ?? string.Empty;
                 string cuisine = CuisineComboBox.SelectedItem?.ToString() ?? CuisineComboBox.Text?.Trim() ?? string.Empty;
-                bool isPrivate = StatusCheckBox.IsChecked ?? false;
+                bool isPrivate = PrivateToggle.IsChecked ?? false;
                 bool isPublic = !isPrivate;
 
                 var ingredientItems = _ingredients
