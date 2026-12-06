@@ -3,32 +3,12 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Додати кімнату" Height="560" Width="820"
         WindowStartupLocation="CenterOwner"
-        Background="#EADCC9"
+        Background="{DynamicResource Brush.WindowBackground}"
+        Foreground="{DynamicResource Brush.TextPrimary}"
+        FontFamily="{DynamicResource Font.Primary}"
         ResizeMode="NoResize">
 
-    <Window.Resources>
-        <Style x:Key="RoundedButtonStyle" TargetType="Button">
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="18" Padding="14,6">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="border" Property="Opacity" Value="0.55"/>
-                                <Setter Property="Cursor" Value="Arrow"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-    </Window.Resources>
-
-    <Grid Margin="30,24,30,24">
+    <Grid Margin="{DynamicResource Padding.Page}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -37,11 +17,9 @@
 
         <TextBlock Grid.Row="0"
                    Text="Додати кімнату"
-                   FontSize="26"
-                   FontWeight="Bold"
-                   Foreground="#4A352F"
+                   Style="{DynamicResource Style.Text.PageTitle}"
                    HorizontalAlignment="Center"
-                   Margin="0,0,0,24"/>
+                   Margin="{DynamicResource Margin.Section}"/>
 
         <Grid Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center">
             <Grid.ColumnDefinitions>
@@ -51,11 +29,13 @@
             </Grid.ColumnDefinitions>
 
             <Border Grid.Column="0"
-                    Background="#B89F8B"
-                    CornerRadius="20"
+                    Background="{DynamicResource Brush.CardBackground}"
+                    BorderBrush="{DynamicResource Brush.Border}"
+                    BorderThickness="{DynamicResource Border.Thickness}"
+                    CornerRadius="{DynamicResource Radius.Card}"
                     Width="320"
                     Height="300"
-                    Padding="24,20">
+                    Padding="{DynamicResource Padding.Card}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -65,21 +45,22 @@
 
                     <TextBlock Grid.Row="0"
                                Text="Створити"
-                               FontSize="18"
-                               FontWeight="Bold"
-                               Foreground="#4A352F"
+                               Style="{DynamicResource Style.Text.SectionHeader}"
                                HorizontalAlignment="Center"
-                               Margin="0,0,0,16"/>
+                               Margin="{DynamicResource Margin.Field}"/>
 
                     <StackPanel Grid.Row="1" VerticalAlignment="Center">
-                        <Border Background="#D5C4B4" CornerRadius="10" Padding="10,6" Margin="0,0,0,12">
+                        <Border Background="{DynamicResource Brush.InputBackground}"
+                                BorderBrush="{DynamicResource Brush.Border}"
+                                BorderThickness="{DynamicResource Border.Thickness}"
+                                CornerRadius="{DynamicResource Radius.Control}"
+                                Padding="{DynamicResource Padding.Input}"
+                                Margin="{DynamicResource Margin.Field}">
                             <Grid>
                                 <TextBlock x:Name="NamePlaceholder"
                                            Text="Введіть назву"
-                                           Foreground="#7A685D"
-                                           FontSize="14"
+                                           Style="{DynamicResource Style.Text.Muted}"
                                            VerticalAlignment="Top"
-                                           Margin="2,0,0,0"
                                            IsHitTestVisible="False"/>
                                 <TextBox x:Name="RoomNameTextBox"
                                          MaxLength="50"
@@ -90,21 +71,24 @@
                                          VerticalContentAlignment="Top"
                                          Background="Transparent"
                                          BorderThickness="0"
-                                         Foreground="#4A352F"
-                                         FontSize="14"
-                                         CaretBrush="#4A352F"
+                                         Foreground="{DynamicResource Brush.TextPrimary}"
+                                         FontFamily="{DynamicResource Font.Primary}"
+                                         FontSize="{DynamicResource FontSize.Body}"
+                                         CaretBrush="{DynamicResource Brush.TextPrimary}"
                                          TextChanged="RoomNameTextBox_TextChanged"/>
                             </Grid>
                         </Border>
 
-                        <Border Background="#D5C4B4" CornerRadius="10" Padding="10,6">
+                        <Border Background="{DynamicResource Brush.InputBackground}"
+                                BorderBrush="{DynamicResource Brush.Border}"
+                                BorderThickness="{DynamicResource Border.Thickness}"
+                                CornerRadius="{DynamicResource Radius.Control}"
+                                Padding="{DynamicResource Padding.Input}">
                             <Grid>
                                 <TextBlock x:Name="DescriptionPlaceholder"
                                            Text="Додайте опис"
-                                           Foreground="#7A685D"
-                                           FontSize="14"
+                                           Style="{DynamicResource Style.Text.Muted}"
                                            VerticalAlignment="Top"
-                                           Margin="2,0,0,0"
                                            IsHitTestVisible="False"/>
                                 <TextBox x:Name="RoomDescriptionTextBox"
                                          MaxLength="500"
@@ -116,9 +100,10 @@
                                          VerticalContentAlignment="Top"
                                          Background="Transparent"
                                          BorderThickness="0"
-                                         Foreground="#4A352F"
-                                         FontSize="14"
-                                         CaretBrush="#4A352F"
+                                         Foreground="{DynamicResource Brush.TextPrimary}"
+                                         FontFamily="{DynamicResource Font.Primary}"
+                                         FontSize="{DynamicResource FontSize.Body}"
+                                         CaretBrush="{DynamicResource Brush.TextPrimary}"
                                          TextChanged="RoomDescriptionTextBox_TextChanged"/>
                             </Grid>
                         </Border>
@@ -127,12 +112,7 @@
                     <Button Grid.Row="2"
                             x:Name="CreateButton"
                             Content="Створити"
-                            Style="{StaticResource RoundedButtonStyle}"
-                            Background="#542E2B"
-                            Foreground="White"
-                            FontWeight="Bold"
-                            FontSize="15"
-                            Height="40"
+                            Style="{DynamicResource Style.Button.Primary}"
                             Width="180"
                             HorizontalAlignment="Center"
                             Click="CreateButton_Click"/>
@@ -140,11 +120,13 @@
             </Border>
 
             <Border Grid.Column="2"
-                    Background="#B89F8B"
-                    CornerRadius="20"
+                    Background="{DynamicResource Brush.CardBackground}"
+                    BorderBrush="{DynamicResource Brush.Border}"
+                    BorderThickness="{DynamicResource Border.Thickness}"
+                    CornerRadius="{DynamicResource Radius.Card}"
                     Width="320"
                     Height="300"
-                    Padding="24,20">
+                    Padding="{DynamicResource Padding.Card}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -154,28 +136,30 @@
 
                     <TextBlock Grid.Row="0"
                                Text="Увійти"
-                               FontSize="18"
-                               FontWeight="Bold"
-                               Foreground="#4A352F"
+                               Style="{DynamicResource Style.Text.SectionHeader}"
                                HorizontalAlignment="Center"
-                               Margin="0,0,0,16"/>
+                               Margin="{DynamicResource Margin.Field}"/>
 
                     <StackPanel Grid.Row="1" VerticalAlignment="Center">
-                        <Border Background="#D5C4B4" CornerRadius="10" Padding="10,6">
+                        <Border Background="{DynamicResource Brush.InputBackground}"
+                                BorderBrush="{DynamicResource Brush.Border}"
+                                BorderThickness="{DynamicResource Border.Thickness}"
+                                CornerRadius="{DynamicResource Radius.Control}"
+                                Padding="{DynamicResource Padding.Input}">
                             <Grid>
                                 <TextBlock x:Name="CodePlaceholder"
                                            Text="Введіть код"
-                                           Foreground="#7A685D"
-                                           FontSize="14"
+                                           Style="{DynamicResource Style.Text.Muted}"
                                            VerticalAlignment="Center"
                                            IsHitTestVisible="False"/>
                                 <TextBox x:Name="JoinCodeTextBox"
                                          Background="Transparent"
                                          BorderThickness="0"
-                                         Foreground="#4A352F"
-                                         FontSize="14"
-                                         VerticalAlignment="Center"
-                                         CaretBrush="#4A352F"
+                                         Foreground="{DynamicResource Brush.TextPrimary}"
+                                         FontFamily="{DynamicResource Font.Primary}"
+                                         FontSize="{DynamicResource FontSize.Body}"
+                                         VerticalContentAlignment="Center"
+                                         CaretBrush="{DynamicResource Brush.TextPrimary}"
                                          TextChanged="JoinCodeTextBox_TextChanged"/>
                             </Grid>
                         </Border>
@@ -184,12 +168,7 @@
                     <Button Grid.Row="2"
                             x:Name="JoinButton"
                             Content="Приєднатися"
-                            Style="{StaticResource RoundedButtonStyle}"
-                            Background="#542E2B"
-                            Foreground="White"
-                            FontWeight="Bold"
-                            FontSize="15"
-                            Height="40"
+                            Style="{DynamicResource Style.Button.Primary}"
                             Width="180"
                             HorizontalAlignment="Center"
                             Click="JoinButton_Click"/>
@@ -200,12 +179,7 @@
         <Button Grid.Row="2"
                 x:Name="CancelButton"
                 Content="Вийти"
-                Style="{StaticResource RoundedButtonStyle}"
-                Background="#B89F8B"
-                Foreground="#4A352F"
-                FontWeight="Bold"
-                FontSize="15"
-                Height="40"
+                Style="{DynamicResource Style.Button.Secondary}"
                 Width="160"
                 HorizontalAlignment="Center"
                 Margin="0,20,0,0"
