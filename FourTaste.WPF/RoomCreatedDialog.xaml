@@ -5,27 +5,13 @@
         Width="460"
         Height="270"
         WindowStartupLocation="CenterOwner"
-        Background="#EADCC9"
         ResizeMode="NoResize"
-        ShowInTaskbar="False">
+        ShowInTaskbar="False"
+        Background="{DynamicResource Brush.WindowBackground}"
+        Foreground="{DynamicResource Brush.TextPrimary}"
+        FontFamily="{DynamicResource Font.Primary}">
 
-    <Window.Resources>
-        <Style x:Key="RoundedButtonStyle" TargetType="Button">
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="16" Padding="12,5">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-    </Window.Resources>
-
-    <Grid Margin="24">
+    <Grid Margin="{DynamicResource Padding.Card}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -36,18 +22,19 @@
         <TextBlock Grid.Row="0"
                    x:Name="TitleTextBlock"
                    Text="Кімнату успішно створено!"
-                   FontSize="16"
-                   FontWeight="Bold"
-                   Foreground="#4A352F"
+                   Style="{DynamicResource Style.Text.SectionHeader}"
+                   FontSize="{DynamicResource FontSize.Section}"
                    TextAlignment="Center"
                    TextWrapping="Wrap"
-                   Margin="0,0,0,16"/>
+                   Margin="{DynamicResource Margin.Section}"/>
 
         <Border Grid.Row="1"
-                Background="#D5C4B4"
-                CornerRadius="12"
+                Background="{DynamicResource Brush.InputBackground}"
+                BorderBrush="{DynamicResource Brush.Border}"
+                BorderThickness="{DynamicResource Border.Thickness}"
+                CornerRadius="{DynamicResource Radius.Card}"
                 Padding="12,8"
-                Margin="0,0,0,14">
+                Margin="{DynamicResource Margin.Field}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -57,32 +44,28 @@
 
                 <TextBlock Grid.Column="0"
                            Text="Код запрошення:"
-                           FontSize="14"
+                           Style="{DynamicResource Style.Text.Muted}"
+                           FontSize="{DynamicResource FontSize.Body}"
                            FontWeight="SemiBold"
-                           Foreground="#7A685D"
                            VerticalAlignment="Center"
                            Margin="0,0,8,0"/>
 
                 <TextBox Grid.Column="1"
                          x:Name="InviteCodeTextBox"
-                         FontSize="16"
+                         FontSize="{DynamicResource FontSize.Section}"
                          FontWeight="Bold"
-                         Foreground="#4A352F"
+                         Foreground="{DynamicResource Brush.TextPrimary}"
                          Background="Transparent"
                          BorderThickness="0"
                          IsReadOnly="True"
                          VerticalAlignment="Center"
                          HorizontalAlignment="Center"
-                         CaretBrush="#4A352F"/>
+                         CaretBrush="{DynamicResource Brush.TextPrimary}"/>
 
                 <Button Grid.Column="2"
                         x:Name="CopyButton"
                         Content="Скопіювати"
-                        Style="{StaticResource RoundedButtonStyle}"
-                        Background="#542E2B"
-                        Foreground="White"
-                        FontWeight="Bold"
-                        FontSize="13"
+                        Style="{DynamicResource Style.Button.Primary}"
                         Height="32"
                         Padding="14,0"
                         Click="CopyButton_Click"/>
@@ -91,20 +74,17 @@
 
         <TextBlock Grid.Row="2"
                    Text="Поділіться цим кодом, щоб інші користувачі могли приєднатися."
-                   FontSize="12"
-                   Foreground="#7A685D"
+                   Style="{DynamicResource Style.Text.Muted}"
+                   FontSize="{DynamicResource FontSize.Small}"
                    TextAlignment="Center"
                    TextWrapping="Wrap"
-                   Margin="0,0,0,18"/>
+                   Margin="{DynamicResource Margin.Section}"/>
 
         <Button Grid.Row="3"
                 x:Name="OkButton"
                 Content="ОК"
-                Style="{StaticResource RoundedButtonStyle}"
-                Background="#877063"
-                Foreground="White"
-                FontWeight="Bold"
-                FontSize="14"
+                Style="{DynamicResource Style.Button.Secondary}"
+                IsDefault="True"
                 Width="120"
                 Height="36"
                 HorizontalAlignment="Center"
