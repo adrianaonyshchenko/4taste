@@ -40,6 +40,19 @@ namespace FourTaste.WPF
             AppDomain.CurrentDomain.UnhandledException += this.CurrentDomain_UnhandledException;
             TaskScheduler.UnobservedTaskException += this.TaskScheduler_UnobservedTaskException;
 
+            if (!File.Exists(Path.Combine(AppContext.BaseDirectory, "appsettings.json")))
+            {
+                MessageBox.Show(
+                    "Не знайдено файл налаштувань appsettings.json.\n\n" +
+                    "Скопіюйте FourTaste.WPF\\appsettings.example.json у appsettings.json " +
+                    "і вкажіть рядок підключення до бази даних.",
+                    "4taste — помилка конфігурації",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+                this.Shutdown(1);
+                return;
+            }
+
             var configuration = new ConfigurationBuilder()
                 .SetBasePath(AppContext.BaseDirectory)
                 .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
