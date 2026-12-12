@@ -34,3 +34,41 @@
 - PostgreSQL
 - WPF
 - Git, GitHub
+
+## Встановлення (для користувача)
+
+**Системні вимоги:** Windows 10/11 x64, підключення до інтернету (база даних розміщена в хмарі, Neon PostgreSQL). Окремо встановлювати .NET не потрібно, бо він входить у пакет.
+
+1. Відкрийте папку з інсталятором (`publish`) і запустіть `setup.exe`.
+   Інший варіант: двічі клацніть `FourTaste.WPF.application`.
+2. Windows покаже попередження про невідомого видавця, бо пакет не підписаний сертифікатом. Натисніть **«Встановити»**. Якщо з'явиться SmartScreen, натисніть «Докладніше» → «Виконати однаково».
+3. Після встановлення програма запуститься автоматично. Далі її можна відкривати з меню «Пуск» (**4taste**) або з ярлика на робочому столі.
+
+**Видалення:** «Параметри» → «Програми» → **4taste** → «Видалити».
+
+**Адміністратор:** роль адміністратора видається напряму в БД скриптом [docs/make-admin.sql](docs/make-admin.sql). Замініть у ньому email на потрібний.
+
+## Збірка інсталятора (для розробників)
+
+Розгортання виконується через **ClickOnce**. Профіль публікації лежить у репозиторії:
+[FourTaste.WPF/Properties/PublishProfiles/ClickOnceProfile.pubxml](FourTaste.WPF/Properties/PublishProfiles/ClickOnceProfile.pubxml).
+
+Основні налаштування профілю:
+- self-contained, `win-x64`: .NET 10 входить у пакет, і на комп'ютері користувача нічого доставляти не треба;
+- встановлення з диска або папки, ярлик у «Пуску» та на робочому столі;
+- версія `1.0.0.*`, ревізія збільшується автоматично з кожною публікацією;
+- `appsettings.json` і `logo.png` копіюються в пакет (`CopyToOutputDirectory=Always`).
+
+**Потрібно:** Visual Studio 2022/2026 з навантаженням **«.NET desktop development»**. Звичайний `dotnet publish` ClickOnce не підтримує (помилка MSB4803), тому потрібен MSBuild із Visual Studio.
+
+**Через Visual Studio:** ПКМ на проєкті `FourTaste.WPF` → **Publish** → профіль `ClickOnceProfile` → **Publish**.
+
+**Через командний рядок** (Developer PowerShell for VS):
+
+```powershell
+msbuild FourTaste.WPF\FourTaste.WPF.csproj -t:restore,publish -p:PublishProfile=ClickOnceProfile -p:Configuration=Release
+```
+
+Результат з'явиться в `FourTaste.WPF\bin\publish\`. Цю папку цілком (`setup.exe`, `FourTaste.WPF.application`, `Application Files\`) копіюють на флешку чи в спільну папку і запускають на іншому комп'ютері.
+
+> Рядок підключення до БД зберігається в `FourTaste.WPF/appsettings.json` і потрапляє в пакет. Програма читає його з папки, де вона встановлена.
