@@ -41,8 +41,8 @@ namespace FourTaste.WPF
             TaskScheduler.UnobservedTaskException += this.TaskScheduler_UnobservedTaskException;
 
             var configuration = new ConfigurationBuilder()
-                .SetBasePath(Directory.GetCurrentDirectory())
-                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
+                .SetBasePath(AppContext.BaseDirectory)
+                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: false)
                 .Build();
 
             Log.Logger = new LoggerConfiguration()
@@ -50,7 +50,7 @@ namespace FourTaste.WPF
                 .CreateLogger();
 
             var services = new ServiceCollection();
-            ConfigureServices(services);
+            ConfigureServices(services, configuration);
 
             ServiceProvider = services.BuildServiceProvider();
 
@@ -130,12 +130,14 @@ namespace FourTaste.WPF
                 Log.Information("Створено мініатюри для {Count} рецептів", ids.Count);
             }
         }
-        private static void ConfigureServices(IServiceCollection services)
+
+        private static void ConfigureServices(IServiceCollection services, IConfiguration configuration)
         {
             services.AddLogging();
 
             services.AddSingleton<ILogger>(_ => Log.Logger);
-            string connectionString = "Host=ep-mute-sea-b5ks3hrm-pooler.c-7.us-east-2.aws.neon.tech;Database=neondb;Username=neondb_owner;Password=npg_a8u2btDTpHiX;Ssl Mode=Require;Trust Server Certificate=true";
+            string connectionString = configuration.GetConnectionString("DefaultConnection")
+                ?? throw new InvalidOperationException("У appsettings.json не знайдено рядок підключення DefaultConnection.");
 
             services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString), ServiceLifetime.Transient);
             services.AddDbContextFactory<AppDbContext>(options => options.UseNpgsql(connectionString));
