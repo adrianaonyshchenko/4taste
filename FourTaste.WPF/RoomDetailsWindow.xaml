@@ -137,7 +137,6 @@
                         </StackPanel>
                     </StackPanel>
                 </Border>
-
                 <Border Grid.Row="1"
                         Background="{DynamicResource Brush.CardBackground}"
                         BorderBrush="{DynamicResource Brush.Border}"
@@ -219,7 +218,6 @@
                         </Viewbox>
                     </Grid>
                 </Border>
-
                 <Border Grid.Row="1"
                         Background="{DynamicResource Brush.CardBackground}"
                         BorderBrush="{DynamicResource Brush.Border}"
@@ -463,21 +461,20 @@
                                 </ListBox.ItemTemplate>
                             </ListBox>
                         </Grid>
-
                         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
                             <Button x:Name="AddShoppingItemButton"
                                     Content="Додати"
                                     Style="{DynamicResource Style.Button.Primary}"
                                     Height="30"
-                                    Padding="9,0"
+                                    Padding="8,0"
                                     Margin="0,0,4,0"
-                                    Click="AddShoppingItemButton_Click"/>
+                                    Click="AddShoppingItemButton_Click" Width="64"/>
 
                             <Button x:Name="RemoveSelectedShoppingItemButton"
                                     Content="Видалити"
                                     Style="{DynamicResource Style.Button.Danger}"
                                     Height="30"
-                                    Padding="9,0"
+                                    Padding="8,0"
                                     Margin="0,0,4,0"
                                     Command="{Binding ShoppingList.RemoveSelectedItemCommand}"/>
 
@@ -485,11 +482,12 @@
                                     Content="Очистити"
                                     Style="{DynamicResource Style.Button.Secondary}"
                                     Height="30"
-                                    Padding="9,0"
+                                    Padding="8,0"
                                     Command="{Binding ShoppingList.ClearListCommand}"/>
                         </StackPanel>
                     </Grid>
                 </Border>
+
                 <Button Grid.Row="1"
                         x:Name="ExitButton"
                         Content="Вийти"
@@ -502,8 +500,4 @@
             </Grid>
         </Grid>
     </Grid>
-</Window>  
-            
-        
-
-                
+</Window>

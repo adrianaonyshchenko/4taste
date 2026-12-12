@@ -22,7 +22,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        
+
         <Grid Grid.Row="0" Margin="{DynamicResource Margin.Section}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
@@ -92,6 +92,7 @@
                             ToolTip="Шукати"/>
                 </Grid>
             </Border>
+
             <Button Grid.Column="2"
                     x:Name="ProfileButton"
                     Click="ProfileButton_Click"
@@ -123,7 +124,6 @@
                 </Grid>
             </Button>
         </Grid>
-
         <Grid Grid.Row="1" Margin="{DynamicResource Margin.Field}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
@@ -182,6 +182,7 @@
                                      Style="{DynamicResource Style.SectionSwitch.Pill}"/>
                     </StackPanel>
                 </Border>
+
                 <Border x:Name="RecipeFiltersBorder"
                         Background="{DynamicResource Brush.CardBackground}"
                         BorderBrush="{DynamicResource Brush.Border}"
@@ -232,7 +233,6 @@
                             <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center"/>
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
-
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border Width="310"
@@ -268,6 +268,7 @@
                                             </Border.Background>
                                         </Border>
                                     </Grid>
+
                                     <StackPanel Grid.Row="0" Grid.Column="1" VerticalAlignment="Center" Margin="0,0,0,10">
                                         <TextBlock Text="{Binding DisplayName}"
                                                    Foreground="{DynamicResource Brush.TextOnAccent}"
@@ -349,12 +350,12 @@
                                             <Image Source="{Binding Photo, Converter={StaticResource BytesToImageConverter}}"
                                                    Stretch="UniformToFill"/>
                                             <TextBlock Text="Фото рецепту"
-           FontSize="{DynamicResource FontSize.Body}"
-           HorizontalAlignment="Center"
-           VerticalAlignment="Center">
+                                                       FontSize="{DynamicResource FontSize.Body}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock"
-               BasedOn="{StaticResource Style.Text.Muted}">
+                                                           BasedOn="{StaticResource Style.Text.Muted}">
                                                         <Setter Property="Visibility" Value="Collapsed" />
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding Photo}" Value="{x:Null}">
@@ -386,6 +387,7 @@
                                                    VerticalAlignment="Center"
                                                    TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
+
                                     <WrapPanel Margin="{DynamicResource Margin.Field}">
                                         <Border Background="{DynamicResource Brush.CardBackground}"
                                                 CornerRadius="{DynamicResource Radius.Control}"
@@ -406,22 +408,31 @@
                                             <TextBlock Text="{Binding Time}" Style="{DynamicResource Style.Text.Muted}" FontWeight="Medium"/>
                                         </Border>
                                     </WrapPanel>
-
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <StackPanel Orientation="Horizontal"
+                                                HorizontalAlignment="Center"
+                                                Margin="0,8,0,0">
                                         <Button Content="Відгуки"
                                                 Tag="{Binding}"
                                                 Click="RecipeReviewsButton_Click"
                                                 Style="{DynamicResource Style.Button.Secondary}"
-                                                Margin="{DynamicResource Margin.ButtonGap}"/>
+                                                Padding="12,4"
+                                                MinWidth="76"
+                                                Margin="{DynamicResource Margin.ButtonGap}" />
+
                                         <Button Content="Змінити"
                                                 Tag="{Binding}"
                                                 Click="EditRecipeButton_Click"
                                                 Style="{DynamicResource Style.Button.Primary}"
-                                                Margin="{DynamicResource Margin.ButtonGap}"/>
+                                                Padding="12,4"
+                                                MinWidth="76"
+                                                Margin="{DynamicResource Margin.ButtonGap}" />
+
                                         <Button Content="Видалити"
                                                 Tag="{Binding}"
                                                 Click="DeleteRecipeButton_Click"
-                                                Style="{DynamicResource Style.Button.Danger}"/>
+                                                Style="{DynamicResource Style.Button.Danger}"
+                                                Padding="12,4"
+                                                MinWidth="76" />
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
@@ -429,7 +440,6 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ScrollViewer>
-
             <TextBlock x:Name="EmptyTextBlock"
                        TextAlignment="Center"
                        Style="{DynamicResource Style.Text.SectionHeader}"
@@ -439,8 +449,5 @@
                        Visibility="Collapsed"/>
         </Grid>
     </Grid>
-</Window>   
-        
-        
-        
-                    
+</Window>
+            
