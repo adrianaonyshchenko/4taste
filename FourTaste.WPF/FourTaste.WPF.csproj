@@ -7,6 +7,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
 	  <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <Product>4taste</Product>
+    <Company>4taste team</Company>
+    <Description>4taste — кулінарний щоденник</Description>
+    <Version>1.0.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
