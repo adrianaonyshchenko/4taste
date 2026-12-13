@@ -141,7 +141,8 @@ namespace FourTaste.WPF.ViewModels
         public bool CanShare =>
             _currentUserId.HasValue &&
             _currentUserId.Value > 0 &&
-            _recipeId > 0;
+            _recipeId > 0 &&
+            (_isAdmin || _recipeOwnerId == 0 || _currentUserId.Value == _recipeOwnerId);
 
         public bool IsSharePanelVisible
         {
