@@ -161,7 +161,7 @@ namespace FourTaste.WPF
                 string desc = step.Description ?? string.Empty;
                 string why = string.Empty;
 
-                int whyIndex = desc.IndexOf("|WHY:", StringComparison.Ordinal);
+                int whyIndex = desc.IndexOf("|ЧОМУ:", StringComparison.Ordinal);
                 if (whyIndex >= 0)
                 {
                     why = desc.Substring(whyIndex + 5).Trim();
@@ -362,7 +362,7 @@ namespace FourTaste.WPF
                 string stepEntry = s.Description.Trim();
                 if (!string.IsNullOrWhiteSpace(s.Why))
                 {
-                    stepEntry += $"|WHY:{s.Why.Trim()}";
+                    stepEntry += $"|ЧОМУ:{s.Why.Trim()}";
                 }
                 stepsList.Add(stepEntry);
             }
