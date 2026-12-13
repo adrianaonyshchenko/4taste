@@ -51,11 +51,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Remove="appsettings.json;appsettings.example.json" />
     <None Include="appsettings.example.json" />
-    <Content Include="appsettings.json" Condition="Exists('appsettings.json')">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
   </ItemGroup>
 
   <Target Name="RequireRealAppSettingsForPublish" BeforeTargets="PrepareForPublish">

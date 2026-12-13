@@ -142,7 +142,7 @@
             <StackPanel Orientation="Horizontal">
                 <Border x:Name="AddRecipeButton"
                         Width="110" Height="64"
-                        Background="{DynamicResource Brush.AccentSecondary}"
+                        Background="#F3D34B"
                         CornerRadius="18"
                         Margin="0,0,12,0"
                         Cursor="Hand"
