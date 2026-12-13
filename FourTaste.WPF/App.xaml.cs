@@ -19,6 +19,8 @@ namespace FourTaste.WPF
     public partial class App : Application
     {
         private static readonly ICurrentUserService AnonymousUser = new CurrentUserService();
+        private static readonly object ErrorDialogLock = new ();
+        private static bool isErrorDialogShown;
 
         public static IServiceProvider? ServiceProvider { get; private set; }
 
@@ -43,9 +45,7 @@ namespace FourTaste.WPF
             if (!File.Exists(Path.Combine(AppContext.BaseDirectory, "appsettings.json")))
             {
                 MessageBox.Show(
-                    "Не знайдено файл налаштувань appsettings.json.\n\n" +
-                    "Скопіюйте FourTaste.WPF\\appsettings.example.json у appsettings.json " +
-                    "і вкажіть рядок підключення до бази даних.",
+                    "Файл налаштувань не знайдено. Перевстановіть програму або зверніться до розробників.",
                     "4taste — помилка конфігурації",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
@@ -218,15 +218,40 @@ namespace FourTaste.WPF
             services.AddSingleton<IClipboardService, WpfClipboardService>();
         }
 
+        private static void ShowErrorOnce(string message)
+        {
+            lock (ErrorDialogLock)
+            {
+                if (isErrorDialogShown)
+                {
+                    return;
+                }
+
+                isErrorDialogShown = true;
+            }
+
+            try
+            {
+                MessageBox.Show(message, "Помилка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                lock (ErrorDialogLock)
+                {
+                    isErrorDialogShown = false;
+                }
+            }
+        }
+
         private void App_DispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
         {
             Log.Error(e.Exception, "Непередбачувана критична помилка в UI потоці (DispatcherUnhandledException)");
-            MessageBox.Show(
-                "Виникла технічна помилка. Спробуйте пізніше.\n\nЯкщо помилка повторюється, перевірте підключення до мережі.",
-                "Помилка",
-                MessageBoxButton.OK,
-                MessageBoxImage.Error);
             e.Handled = true;
+
+            ShowErrorOnce(
+                ConnectionErrorDetector.IsConnectionProblem(e.Exception)
+                    ? "Не вдалося звернутися до бази даних. Перевірте підключення до інтернету та спробуйте ще раз."
+                    : "Виникла технічна помилка. Спробуйте пізніше.\n\nЯкщо помилка повторюється, перезапустіть програму.");
         }
 
         private void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)

@@ -84,8 +84,6 @@ namespace FourTaste.ApplicationCore.Services
             }
 
             this.session.SignIn(user);
-
-            this.session.SignIn(user);
             this.logger.Information("Користувач з поштою {Email} успішно увійшов у систему.", email);
 
             return Result<User>.Success(user);
