@@ -54,13 +54,14 @@
                         Click="DeleteRoomButton_Click"/>
             </StackPanel>
         </Grid>
+
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="280"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="280"/>
+                <ColumnDefinition Width="460"/>
+                <ColumnDefinition/>
             </Grid.ColumnDefinitions>
 
+            <!-- Ліва колонка: Учасники зверху + Купити знизу -->
             <Grid Grid.Column="0" Margin="0,0,14,0">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -142,57 +143,8 @@
                         BorderBrush="{DynamicResource Brush.Border}"
                         BorderThickness="{DynamicResource Border.Thickness}"
                         CornerRadius="{DynamicResource Radius.Card}"
-                        Padding="{DynamicResource Padding.Card}">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-
-                        <TextBlock Grid.Row="0"
-                                   Text="У нас є"
-                                   Style="{DynamicResource Style.Text.SectionHeader}"
-                                   FontSize="{DynamicResource FontSize.Section}"
-                                   Margin="0,0,0,8"/>
-
-                        <StackPanel Grid.Row="1" VerticalAlignment="Center">
-                            <TextBlock Text="Продукти спільного холодильника"
-                                       Style="{DynamicResource Style.Text.Muted}"
-                                       FontSize="{DynamicResource FontSize.Body}"
-                                       TextAlignment="Center"
-                                       TextWrapping="Wrap"/>
-                        </StackPanel>
-
-                        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
-                            <Button Content="Редагувати"
-                                    Style="{DynamicResource Style.Button.Secondary}"
-                                    Height="30"
-                                    Padding="10,0"
-                                    Margin="0,0,6,0"
-                                    IsEnabled="False"/>
-                            <Button Content="Зберегти"
-                                    Style="{DynamicResource Style.Button.Primary}"
-                                    Height="30"
-                                    Padding="10,0"
-                                    IsEnabled="False"/>
-                        </StackPanel>
-                    </Grid>
-                </Border>
-            </Grid>
-            <Grid Grid.Column="1" Margin="0,0,14,0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="3*"/>
-                    <RowDefinition Height="2*"/>
-                </Grid.RowDefinitions>
-
-                <Border Grid.Row="0"
-                        Background="{DynamicResource Brush.CardBackground}"
-                        BorderBrush="{DynamicResource Brush.Border}"
-                        BorderThickness="{DynamicResource Border.Thickness}"
-                        CornerRadius="{DynamicResource Radius.Card}"
                         Padding="{DynamicResource Padding.Card}"
-                        Margin="{DynamicResource Margin.Field}">
+                        Margin="0,10,0,20">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -218,12 +170,23 @@
                         </Viewbox>
                     </Grid>
                 </Border>
+            </Grid>
+
+            <!-- Права колонка: Календар + Спільне меню + Вийти -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
                 <Border Grid.Row="1"
                         Background="{DynamicResource Brush.CardBackground}"
                         BorderBrush="{DynamicResource Brush.Border}"
                         BorderThickness="{DynamicResource Border.Thickness}"
                         CornerRadius="{DynamicResource Radius.Card}"
-                        Padding="{DynamicResource Padding.Card}">
+                        Padding="{DynamicResource Padding.Card}"
+                        Margin="10,20,-10,30" Grid.RowSpan="2">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -307,20 +270,22 @@
                         </StackPanel>
                     </Grid>
                 </Border>
-            </Grid>
-            <Grid Grid.Column="2">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
 
-                <Border Grid.Row="0"
+                <Button Grid.Row="2"
+                        x:Name="ExitButton"
+                        Content="Вийти"
+                        Style="{DynamicResource Style.Button.Secondary}"
+                        IsCancel="True"
+                        Height="40"
+                        Width="140"
+                        HorizontalAlignment="Left"
+                        Click="ExitButton_Click" Margin="452,20,0,-20"/>
+                <Border
                         Background="{DynamicResource Brush.CardBackground}"
                         BorderBrush="{DynamicResource Brush.Border}"
                         BorderThickness="{DynamicResource Border.Thickness}"
                         CornerRadius="{DynamicResource Radius.Card}"
-                        Padding="{DynamicResource Padding.Card}"
-                        Margin="{DynamicResource Margin.Field}">
+                        Padding="{DynamicResource Padding.Card}" Margin="10,10,-10,0">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -348,7 +313,7 @@
                                        VerticalAlignment="Center"
                                        TextAlignment="Center"
                                        TextWrapping="Wrap"
-                                       Margin="8,15,8,15"
+                                       Margin="12,0"
                                        Visibility="{Binding ShoppingList.IsEmpty, Converter={StaticResource BoolToVis}}"/>
 
                             <ListBox x:Name="ShoppingListBox"
@@ -364,14 +329,14 @@
                                                 CommandParameter="{Binding ShoppingList.SelectedItem}"/>
                                 </ListBox.InputBindings>
                                 <ListBox.ItemContainerStyle>
-                                    <Style TargetType="ListBoxItem">
+                                    <Style TargetType="{x:Type ListBoxItem}">
                                         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                                         <Setter Property="Padding" Value="0"/>
                                         <Setter Property="Margin" Value="0,3"/>
                                         <Setter Property="Background" Value="Transparent"/>
                                         <Setter Property="Template">
                                             <Setter.Value>
-                                                <ControlTemplate TargetType="ListBoxItem">
+                                                <ControlTemplate TargetType="{x:Type ListBoxItem}">
                                                     <Border x:Name="ItemBorder"
                                                             Background="{Binding MarkerColor}"
                                                             BorderBrush="Transparent"
@@ -406,10 +371,10 @@
                                                     VerticalAlignment="Center"
                                                     Cursor="Hand"
                                                     ToolTip="Позначити, що я купую цей продукт"
-                                                    Command="{Binding DataContext.ShoppingList.ToggleMarkCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    Command="{Binding DataContext.ShoppingList.ToggleMarkCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
                                                     CommandParameter="{Binding}">
                                                 <Button.Template>
-                                                    <ControlTemplate TargetType="Button">
+                                                    <ControlTemplate TargetType="{x:Type Button}">
                                                         <Border x:Name="MarkerBox"
                                                                 Background="{DynamicResource Brush.CardBackground}"
                                                                 BorderBrush="{DynamicResource Brush.AccentPrimary}"
@@ -451,52 +416,39 @@
                                                        Style="{DynamicResource Style.Text.Muted}"
                                                        FontSize="{DynamicResource FontSize.Small}"
                                                        VerticalAlignment="Center"
-                                                       Margin="8,0,0,0">
-                                                <Run Text="{Binding Quantity, Mode=OneWay}"/>
-                                                <Run Text=" "/>
-                                                <Run Text="{Binding Unit, Mode=OneWay}"/>
-                                            </TextBlock>
+                                                       Margin="8,0,0,0"><Run Text="{Binding Quantity, Mode=OneWay}"/><Run Text=" "/><Run Text=" "/><Run Text=" "/><Run Text="{Binding Unit, Mode=OneWay}"/></TextBlock>
                                         </Grid>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
                         </Grid>
+
                         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
                             <Button x:Name="AddShoppingItemButton"
                                     Content="Додати"
                                     Style="{DynamicResource Style.Button.Primary}"
                                     Height="30"
-                                    Padding="8,0"
-                                    Margin="0,0,4,0"
-                                    Click="AddShoppingItemButton_Click" Width="64"/>
+                                    Padding="10,0"
+                                    Margin="0,0,6,0"
+                                    Click="AddShoppingItemButton_Click"/>
 
                             <Button x:Name="RemoveSelectedShoppingItemButton"
                                     Content="Видалити"
                                     Style="{DynamicResource Style.Button.Danger}"
                                     Height="30"
-                                    Padding="8,0"
-                                    Margin="0,0,4,0"
+                                    Padding="10,0"
+                                    Margin="0,0,6,0"
                                     Command="{Binding ShoppingList.RemoveSelectedItemCommand}"/>
 
                             <Button x:Name="ClearShoppingListButton"
                                     Content="Очистити"
                                     Style="{DynamicResource Style.Button.Secondary}"
                                     Height="30"
-                                    Padding="8,0"
+                                    Padding="10,0"
                                     Command="{Binding ShoppingList.ClearListCommand}"/>
                         </StackPanel>
                     </Grid>
                 </Border>
-
-                <Button Grid.Row="1"
-                        x:Name="ExitButton"
-                        Content="Вийти"
-                        Style="{DynamicResource Style.Button.Secondary}"
-                        IsCancel="True"
-                        Height="40"
-                        Width="140"
-                        HorizontalAlignment="Center"
-                        Click="ExitButton_Click"/>
             </Grid>
         </Grid>
     </Grid>
