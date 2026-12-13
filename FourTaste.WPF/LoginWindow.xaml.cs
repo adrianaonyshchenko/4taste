@@ -1,83 +1,133 @@
-using FourTaste.ApplicationCore.Services;
-using FourTaste.Infrastructure.Data;
-using FourTaste.Infrastructure.Repositories;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Serilog;
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using FourTaste.ApplicationCore.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FourTaste.WPF
 {
     public partial class LoginWindow : Window
     {
-        private readonly AuthService _authService;
+        private readonly AuthService authService;
+        private bool isPasswordVisible;
+        private bool isSyncingPassword;
 
         public LoginWindow()
         {
-            InitializeComponent();
+            this.InitializeComponent();
 
-            var options = new DbContextOptionsBuilder<AppDbContext>()
-                .UseNpgsql("Host=ep-mute-sea-b5ks3hrm-pooler.c-7.us-east-2.aws.neon.tech;Database=neondb;Username=neondb_owner;Password=npg_a8u2btDTpHiX;Ssl Mode=Require;Trust Server Certificate=true")
-                .Options;
-
-            var context = new AppDbContext(options);
-            var repository = new UserRepository(context);
-            var logger = Log.Logger;
-
-            _authService = new AuthService(repository, logger);
+            this.authService = App.ServiceProvider?.GetRequiredService<AuthService>()
+                               ?? throw new InvalidOperationException("ServiceProvider не ініціалізовано.");
         }
 
-        private void EmailTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        public LoginWindow(AuthService authService)
         {
-            if (EmailPlaceholder != null)
-            {
-                EmailPlaceholder.Visibility = EmailTextBox.Text.Length > 0
-                    ? Visibility.Collapsed
-                    : Visibility.Visible;
-            }
+            this.InitializeComponent();
+            this.authService = authService ?? throw new ArgumentNullException(nameof(authService));
         }
 
         private void PasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
         {
-            if (PasswordPlaceholder != null)
+            if (this.isSyncingPassword)
             {
-                PasswordPlaceholder.Visibility = PasswordBox.Password.Length > 0
+                return;
+            }
+
+            this.isSyncingPassword = true;
+            this.PasswordTextBox.Text = this.PasswordBox.Password;
+            this.UpdatePasswordPlaceholder();
+            this.isSyncingPassword = false;
+        }
+
+        private void PasswordTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (this.isSyncingPassword)
+            {
+                return;
+            }
+
+            this.isSyncingPassword = true;
+            this.PasswordBox.Password = this.PasswordTextBox.Text;
+            this.UpdatePasswordPlaceholder();
+            this.isSyncingPassword = false;
+        }
+
+        private void UpdatePasswordPlaceholder()
+        {
+            if (this.PasswordPlaceholder != null)
+            {
+                string currentPassword = this.isPasswordVisible ? this.PasswordTextBox.Text : this.PasswordBox.Password;
+                this.PasswordPlaceholder.Visibility = currentPassword.Length > 0
                     ? Visibility.Collapsed
                     : Visibility.Visible;
             }
         }
 
-        private async void LoginButton_Click(object sender, RoutedEventArgs e)
+        private void TogglePasswordButton_Click(object sender, RoutedEventArgs e)
         {
-            string email = EmailTextBox.Text;
-            string password = PasswordBox.Password;
+            this.isPasswordVisible = !this.isPasswordVisible;
 
-            var loginResult = await _authService.LoginAsync(email, password);
-
-            if (loginResult.IsFailure)
+            if (this.isPasswordVisible)
             {
-                MessageBox.Show(loginResult.Error, "Помилка входу", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
+                this.PasswordTextBox.Text = this.PasswordBox.Password;
+                this.PasswordBox.Visibility = Visibility.Collapsed;
+                this.PasswordTextBox.Visibility = Visibility.Visible;
+                this.PasswordTextBox.Focus();
+                this.PasswordTextBox.CaretIndex = this.PasswordTextBox.Text.Length;
+
+                this.EyeIcon.Visibility = Visibility.Collapsed;
+                this.EyeSlashIcon.Visibility = Visibility.Visible;
+                this.TogglePasswordButton.ToolTip = "Приховати пароль";
+            }
+            else
+            {
+                this.PasswordBox.Password = this.PasswordTextBox.Text;
+                this.PasswordTextBox.Visibility = Visibility.Collapsed;
+                this.PasswordBox.Visibility = Visibility.Visible;
+                this.PasswordBox.Focus();
+
+                this.EyeIcon.Visibility = Visibility.Visible;
+                this.EyeSlashIcon.Visibility = Visibility.Collapsed;
+                this.TogglePasswordButton.ToolTip = "Показати пароль";
             }
 
-            var loggedInUser = loginResult.Value!;
-            if (loggedInUser != null)
+            this.UpdatePasswordPlaceholder();
+        }
+
+        // Enter тепер обробляє IsDefault="True" на кнопці LoginButton.
+        private async void LoginButton_Click(object sender, RoutedEventArgs e)
+        {
+            this.LoginButton.IsEnabled = false;
+
+            try
             {
-                SessionContext.CurrentUser = loggedInUser;
+                string email = this.EmailTextBox.Text;
+                string password = this.isPasswordVisible ? this.PasswordTextBox.Text : this.PasswordBox.Password;
 
-                MessageBox.Show("Успішний вхід у систему!", "Вітаємо", MessageBoxButton.OK, MessageBoxImage.Information);
+                var loginResult = await this.authService.LoginAsync(email, password);
 
-                var profileWindow = App.ServiceProvider?.GetService<ManageAllergiesWindow>() ?? new ManageAllergiesWindow();
-                profileWindow.Show();
+                if (loginResult.IsFailure)
+                {
+                    MessageBox.Show(this, loginResult.Error, "Помилка входу", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                MessageBox.Show(this, "Успішний вхід у систему!", "Вітаємо", MessageBoxButton.OK, MessageBoxImage.Information);
+
+                await WarningNotifier.ShowUnreadAsync();
+
+                App.CreateHomeWindow().Show();
                 this.Close();
+            }
+            finally
+            {
+                this.LoginButton.IsEnabled = true;
             }
         }
 
         private void GoToRegisterButton_Click(object sender, RoutedEventArgs e)
         {
-            var registerWindow = new RegisterWindow();
+            var registerWindow = App.ServiceProvider?.GetService<RegisterWindow>() ?? new RegisterWindow();
             registerWindow.Show();
             this.Close();
         }

@@ -1,0 +1,27 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
+                    mc:Ignorable="po">
+
+    <SolidColorBrush x:Key="Brush.WindowBackground" Color="#DFC7A8" po:Freeze="True" />
+    <SolidColorBrush x:Key="Brush.CardBackground"   Color="#F2E6D3" po:Freeze="True" />
+    <SolidColorBrush x:Key="Brush.InputBackground"  Color="#FBF6EE" po:Freeze="True" />
+    <SolidColorBrush x:Key="Brush.Border"           Color="#B89F8B" po:Freeze="True" />
+
+    <SolidColorBrush x:Key="Brush.TextPrimary"  Color="#4A352F" po:Freeze="True" />
+    <SolidColorBrush x:Key="Brush.TextMuted"    Color="#644B41" po:Freeze="True" />
+    <SolidColorBrush x:Key="Brush.TextOnAccent" Color="#FFF8EE" po:Freeze="True" />
+
+    <SolidColorBrush x:Key="Brush.AccentPrimary" Color="#542E2B" po:Freeze="True" />
+    <SolidColorBrush x:Key="Brush.AccentGold"    Color="#B8802A" po:Freeze="True" />
+    <SolidColorBrush x:Key="Brush.Danger"        Color="#9B2C26" po:Freeze="True" />
+    <SolidColorBrush x:Key="Brush.Success"       Color="#35602A" po:Freeze="True" />
+
+    <SolidColorBrush x:Key="Brush.Focus"              Color="#B8802A" po:Freeze="True" />
+    <SolidColorBrush x:Key="Brush.Overlay"            Color="#000000" po:Freeze="True" />
+    <SolidColorBrush x:Key="Brush.DisabledBackground" Color="#CDBBA3" po:Freeze="True" />
+    <SolidColorBrush x:Key="Brush.DisabledBorder"     Color="#BBA88F" po:Freeze="True" />
+    <SolidColorBrush x:Key="Brush.DisabledForeground" Color="#7F6E62" po:Freeze="True" />
+
+</ResourceDictionary>

@@ -1,0 +1,60 @@
+﻿<Window x:Class="FourTaste.WPF.FavoriteRecipesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Обрані рецепти" Height="730" Width="1100"
+        WindowStartupLocation="CenterScreen"
+        Style="{DynamicResource Style.Dialog}"
+        Background="{DynamicResource Brush.BgMain}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0"
+                   Text="Мої обрані рецепти"
+                   FontSize="22"
+                   FontWeight="Bold"
+                   Foreground="{DynamicResource Brush.TextDark}"
+                   HorizontalAlignment="Center"
+                   Margin="0,0,0,15"/>
+
+        <ListBox x:Name="FavoriteRecipesListBox"
+                 Grid.Row="1"
+                 Background="{DynamicResource Brush.BgInput}"
+                 BorderBrush="{DynamicResource Brush.Border}"
+                 ItemContainerStyle="{DynamicResource Style.ListBoxItem.Card}"
+                 SelectionChanged="FavoriteRecipesListBox_SelectionChanged">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <ContentControl Style="{DynamicResource Style.Card.Review}" Width="700">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource Brush.TextDark}"/>
+                                <TextBlock Text="{Binding Category}" FontSize="13" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{Binding Time, StringFormat='⏱ {0}'}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextDark}"/>
+                        </Grid>
+                    </ContentControl>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
+            <Button Content="Назад до профілю"
+                    Click="BackToProfile_Click"
+                    IsCancel="True"
+                    Height="36"
+                    MinWidth="160"
+                    Padding="16,0"
+                    Style="{DynamicResource Style.Button.Secondary}"
+                    Margin="0,0,10,0"/>
+        </StackPanel>
+    </Grid>
+</Window>

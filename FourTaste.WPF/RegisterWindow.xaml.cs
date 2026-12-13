@@ -1,76 +1,166 @@
-using FourTaste.ApplicationCore.Services;
-using FourTaste.Infrastructure.Data;
-using FourTaste.Infrastructure.Repositories;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using System;
-using System.Runtime.Intrinsics.X86;
+using System.Text.RegularExpressions;
 using System.Windows;
-
+using System.Windows.Controls;
+using FourTaste.ApplicationCore.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FourTaste.WPF
 {
     public partial class RegisterWindow : Window
     {
         private readonly UserService userService;
+        private bool isPasswordVisible;
+        private bool isSyncingPassword;
 
         public RegisterWindow()
         {
-            InitializeComponent();
+            this.InitializeComponent();
 
-            var options = new DbContextOptionsBuilder<AppDbContext>()
-                .UseNpgsql("Host=ep-mute-sea-b5ks3hrm-pooler.c-7.us-east-2.aws.neon.tech;Database=neondb;Username=neondb_owner;Password=npg_a8u2btDTpHiX;Ssl Mode=Require;Trust Server Certificate=true")
-                .Options;
-            var context = new AppDbContext(options);
-            var repository = new UserRepository(context);
-            this.userService = new UserService(repository);
+            this.userService = App.ServiceProvider?.GetService<UserService>()
+                               ?? throw new InvalidOperationException("UserService не зареєстровано в контейнері.");
+        }
 
+        public RegisterWindow(UserService userService)
+        {
+            this.InitializeComponent();
+            this.userService = userService ?? throw new ArgumentNullException(nameof(userService));
         }
 
         private void PasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
         {
-            if (PasswordPlaceholder != null)
+            if (this.isSyncingPassword)
             {
-                PasswordPlaceholder.Visibility = string.IsNullOrEmpty(PasswordBox.Password)
+                return;
+            }
+
+            this.isSyncingPassword = true;
+            this.PasswordTextBox.Text = this.PasswordBox.Password;
+            this.UpdatePasswordPlaceholder();
+            this.isSyncingPassword = false;
+        }
+
+        private void PasswordTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (this.isSyncingPassword)
+            {
+                return;
+            }
+
+            this.isSyncingPassword = true;
+            this.PasswordBox.Password = this.PasswordTextBox.Text;
+            this.UpdatePasswordPlaceholder();
+            this.isSyncingPassword = false;
+        }
+
+        private void UpdatePasswordPlaceholder()
+        {
+            if (this.PasswordPlaceholder != null)
+            {
+                string currentPassword = this.isPasswordVisible ? this.PasswordTextBox.Text : this.PasswordBox.Password;
+                this.PasswordPlaceholder.Visibility = string.IsNullOrEmpty(currentPassword)
                     ? Visibility.Visible
                     : Visibility.Collapsed;
             }
         }
 
-        public RegisterWindow(UserService userService)
+        private void TogglePasswordButton_Click(object sender, RoutedEventArgs e)
         {
-            InitializeComponent();
-            this.userService = userService;
-        }
+            this.isPasswordVisible = !this.isPasswordVisible;
 
-        private async void RegisterButton_Click(object sender, RoutedEventArgs e)
-        {
-            string name = this.NameTextBox.Text;
-            string username = this.UsernameTextBox.Text;
-            string email = this.EmailTextBox.Text;
-            string password = this.PasswordBox.Password;
-
-            var result = await this.userService.RegisterAsync(username, email, password, name);
-
-            if (result.IsFailure)
+            if (this.isPasswordVisible)
             {
-                MessageBox.Show(result.Error, "Помилка реєстрації", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
+                this.PasswordTextBox.Text = this.PasswordBox.Password;
+                this.PasswordBox.Visibility = Visibility.Collapsed;
+                this.PasswordTextBox.Visibility = Visibility.Visible;
+                this.PasswordTextBox.Focus();
+                this.PasswordTextBox.CaretIndex = this.PasswordTextBox.Text.Length;
+
+                this.EyeIcon.Visibility = Visibility.Collapsed;
+                this.EyeSlashIcon.Visibility = Visibility.Visible;
+                this.TogglePasswordButton.ToolTip = "Приховати пароль";
+            }
+            else
+            {
+                this.PasswordBox.Password = this.PasswordTextBox.Text;
+                this.PasswordTextBox.Visibility = Visibility.Collapsed;
+                this.PasswordBox.Visibility = Visibility.Visible;
+                this.PasswordBox.Focus();
+
+                this.EyeIcon.Visibility = Visibility.Visible;
+                this.EyeSlashIcon.Visibility = Visibility.Collapsed;
+                this.TogglePasswordButton.ToolTip = "Показати пароль";
             }
 
-            if (result.IsSuccess)
-            {
-                MessageBox.Show("Реєстрація успішна! Тепер увійдіть у систему.", "Успіх", MessageBoxButton.OK, MessageBoxImage.Information);
+            this.UpdatePasswordPlaceholder();
+        }
 
+        // Enter тепер обробляє IsDefault="True" на кнопці RegisterButton.
+        private async void RegisterButton_Click(object sender, RoutedEventArgs e)
+        {
+            this.RegisterButton.IsEnabled = false;
+
+            try
+            {
+                string name = this.NameTextBox.Text?.Trim() ?? string.Empty;
+                string username = this.UsernameTextBox.Text?.Trim() ?? string.Empty;
+                string email = this.EmailTextBox.Text?.Trim() ?? string.Empty;
+                string password = this.isPasswordVisible ? this.PasswordTextBox.Text : this.PasswordBox.Password;
+
+                if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(username) || string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
+                {
+                    MessageBox.Show(this, "Будь ласка, заповніть усі поля.", "Попередження", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                string usernamePattern = @"^[a-zA-Z0-9_-]+$";
+                if (!Regex.IsMatch(username, usernamePattern))
+                {
+                    MessageBox.Show(this, "Нікнейм має складатися лише з англійських літер, цифр та символів '_' або '-'.", "Помилка валідації", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                string emailPattern = @"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$";
+                if (!Regex.IsMatch(email, emailPattern))
+                {
+                    MessageBox.Show(this, "Електронна пошта має бути написана англійськими літерами та мати коректний формат (наприклад, example@gmail.com).", "Помилка валідації", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                if (password.Length < 6)
+                {
+                    MessageBox.Show(this, "Пароль має містити щонайменше 6 символів.", "Помилка валідації", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                string passwordPattern = @"^[a-zA-Z0-9!@#$%^&*()_+\-=\[\]{};':""\\|,.<>\/?]*$";
+                if (!Regex.IsMatch(password, passwordPattern))
+                {
+                    MessageBox.Show(this, "Пароль може містити лише англійські літери, цифри та спеціальні символи.", "Помилка валідації", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                var result = await this.userService.RegisterAsync(username, email, password, name);
+                if (result.IsFailure)
+                {
+                    MessageBox.Show(this, result.Error, "Помилка реєстрації", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                MessageBox.Show(this, "Реєстрація успішна! Тепер увійдіть у систему.", "Успіх", MessageBoxButton.OK, MessageBoxImage.Information);
                 var loginWindow = App.ServiceProvider?.GetService<LoginWindow>() ?? new LoginWindow();
                 loginWindow.Show();
                 this.Close();
+            }
+            finally
+            {
+                this.RegisterButton.IsEnabled = true;
             }
         }
 
         private void LoginButton_Click(object sender, RoutedEventArgs e)
         {
-            var loginWindow = new LoginWindow();
+            var loginWindow = App.ServiceProvider?.GetService<LoginWindow>() ?? new LoginWindow();
             loginWindow.Show();
             this.Close();
         }

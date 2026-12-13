@@ -9,37 +9,33 @@ namespace FourTaste.ApplicationCore.Services
 {
     public class AuthService : IAuthService
     {
+        public const string BlockedAccountError = "Ваш акаунт заблоковано адміністратором.";
         private readonly IUserRepository userRepository;
+        private readonly ICurrentUserSession session;
         private readonly ILogger logger;
 
-        public AuthService(IUserRepository userRepository, ILogger? logger = null)
+        public AuthService(IUserRepository userRepository, ICurrentUserSession session, ILogger? logger = null)
         {
             this.userRepository = userRepository ?? throw new ArgumentNullException(nameof(userRepository));
+            this.session = session ?? throw new ArgumentNullException(nameof(session));
             this.logger = logger ?? Log.Logger;
         }
 
-        public Task<Result> LogoutAsync(int userId = 0)
+        public Task<Result> LogoutAsync()
         {
-            var currentUser = SessionContext.CurrentUser;
-            SessionContext.Clear();
+            var currentUser = this.session.CurrentUser;
+            this.session.SignOut();
 
-            if (currentUser != null)
-            {
-                this.logger.Information(
-                    "Користувач {UserId} ({Username}) вийшов із системи (сесію очищено)",
-                    currentUser.ID,
-                    currentUser.Username);
-            }
-            else if (userId > 0)
-            {
-                this.logger.Information(
-                    "Користувач з ID {UserId} вийшов із системи (сесію очищено)",
-                    userId);
-            }
-            else
+            if (currentUser is null)
             {
                 this.logger.Information("Сесію користувача успішно очищено (Logout)");
+                return Task.FromResult(Result.Success());
             }
+
+            this.logger.Information(
+                "Користувач {UserId} ({Username}) вийшов із системи (сесію очищено)",
+                currentUser.ID,
+                currentUser.Username);
 
             return Task.FromResult(Result.Success());
         }
@@ -58,19 +54,36 @@ namespace FourTaste.ApplicationCore.Services
                 return Result<User>.Failure("Пароль не може бути порожнім.");
             }
 
+            var sw = System.Diagnostics.Stopwatch.StartNew();
             var user = await this.userRepository.GetByEmailAsync(email);
+            this.logger.Information("Пошук користувача: {Ms} мс", sw.ElapsedMilliseconds);
+
             if (user == null)
             {
                 this.logger.Warning("Користувача з поштою {Email} не знайдено в базі.", email);
                 return Result<User>.Failure("Невірна електронна пошта або пароль.");
             }
 
-            if (!BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
+            sw.Restart();
+            bool isPasswordValid = await Task.Run(() => BCrypt.Net.BCrypt.Verify(password, user.PasswordHash));
+            this.logger.Information("BCrypt: {Ms} мс", sw.ElapsedMilliseconds);
+
+            if (!isPasswordValid)
             {
                 this.logger.Warning("Введено невірний пароль для користувача з поштою {Email}.", email);
                 return Result<User>.Failure("Невірна електронна пошта або пароль.");
             }
 
+            if (user.IsBlocked)
+            {
+                this.logger.Warning("Спроба входу в заблокований акаунт: {Email} (ID {UserId}).", email, user.ID);
+                return Result<User>.Failure(
+                    string.IsNullOrWhiteSpace(user.BlockedReason)
+                        ? BlockedAccountError
+                        : $"{BlockedAccountError} Причина: {user.BlockedReason}");
+            }
+
+            this.session.SignIn(user);
             this.logger.Information("Користувач з поштою {Email} успішно увійшов у систему.", email);
 
             return Result<User>.Success(user);
