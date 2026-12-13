@@ -96,14 +96,7 @@ namespace FourTaste.WPF
             };
             detailsWindow.ShowDialog();
 
-            try
-            {
-                await this.SearchAsync(immediate: true);
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex, "Не вдалося оновити список рецептів після перегляду за посиланням");
-            }
+            await this.SearchAsync(immediate: true);
         }
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
