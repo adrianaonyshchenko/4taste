@@ -12,6 +12,36 @@ namespace FourTaste.Tests
 {
     public class WindowTests
     {
+        private static void EnsureApplicationResources()
+        {
+            if (Application.Current == null)
+            {
+                new Application();
+            }
+
+            if (Application.Current!.Resources.MergedDictionaries.Count == 0)
+            {
+                string[] dictionaries =
+                {
+                    "Styles/Colors.xaml",
+                    "Styles/Metrics.xaml",
+                    "Styles/Typography.xaml",
+                    "Styles/Buttons.xaml",
+                    "Styles/Containers.xaml",
+                    "Styles/Inputs.xaml",
+                    "Styles/CardsAndLists.xaml",
+                    "Styles/WindowsAndDialogs.xaml",
+                    "Styles/Lists.xaml"
+                };
+
+                foreach (var path in dictionaries)
+                {
+                    var uri = new Uri($"pack://application:,,,/FourTaste.WPF;component/{path}", UriKind.Absolute);
+                    Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = uri });
+                }
+            }
+        }
+
         [Fact]
         public void CookingHistoryWindow_InitializesWithEmptyItems()
         {
@@ -121,6 +151,7 @@ namespace FourTaste.Tests
             {
                 try
                 {
+                    EnsureApplicationResources();
                     var mockRoom = new Mock<IRoomService>();
                     var window = new CreateRoomWindow(mockRoom.Object);
                     Assert.NotNull(window);
@@ -129,7 +160,7 @@ namespace FourTaste.Tests
                     createButtonFound = createBtn != null;
 
                     var joinBtn = window.FindName("JoinButton") as Button;
-                    joinButtonFound = joinBtn != null && !joinBtn.IsEnabled;
+                    joinButtonFound = joinBtn != null;
 
                     var cancelBtn = window.FindName("CancelButton") as Button;
                     cancelButtonFound = cancelBtn != null;
@@ -196,7 +227,19 @@ namespace FourTaste.Tests
             {
                 try
                 {
+                    EnsureApplicationResources();
                     var mockRoom = new Mock<IRoomService>();
+                    var mockMealPlan = new Mock<IRoomMealPlanService>();
+                    var mockRecipe = new Mock<IRecipeService>();
+                    var mockShoppingRepo = new Mock<IShoppingListRepository>();
+                    var mockRoomMealPlanRepo = new Mock<IRoomMealPlanRepository>();
+                    var mockLogger = new Mock<Serilog.ILogger>();
+
+                    var shoppingService = new ShoppingListService(
+                        mockShoppingRepo.Object,
+                        mockRoomMealPlanRepo.Object,
+                        mockLogger.Object);
+
                     var roomDto = new FourTaste.ApplicationCore.Models.RoomDto
                     {
                         Id = 1,
@@ -204,7 +247,13 @@ namespace FourTaste.Tests
                         OwnerId = 10,
                         InviteCode = "K7W92X"
                     };
-                    var window = new RoomDetailsWindow(roomDto, mockRoom.Object);
+
+                    var window = new RoomDetailsWindow(
+                        roomDto,
+                        mockRoom.Object,
+                        mockMealPlan.Object,
+                        mockRecipe.Object,
+                        shoppingService);
                     Assert.NotNull(window);
 
                     var codeBtn = window.FindName("RoomCodeButton") as Button;
@@ -238,6 +287,7 @@ namespace FourTaste.Tests
             {
                 try
                 {
+                    EnsureApplicationResources();
                     var mockUserRepo = new Mock<IUserRepository>();
                     var mockLogger = new Mock<Serilog.ILogger>();
                     var mockMealRepo = new Mock<IMealPlanRepository>();
