@@ -107,33 +107,25 @@ namespace FourTaste.WPF
 
         private async Task<Result<RecipeDetails>> LoadAuthorizedRecipeDetailsAsync(int? viewerId)
         {
-            try
+            var standardResult = await _recipeService.GetRecipeDetailsAsync(_recipeId, viewerId);
+            if (standardResult.IsSuccess && standardResult.Value != null)
             {
-                var standardResult = await _recipeService.GetRecipeDetailsAsync(_recipeId, viewerId);
-                if (standardResult.IsSuccess && standardResult.Value != null)
-                {
-                    return standardResult;
-                }
-
-                if (_shareService == null || string.IsNullOrWhiteSpace(_shareLinkOrToken))
-                {
-                    return standardResult;
-                }
-
-                var sharedResult = await _shareService.ResolveSharedRecipeLinkAsync(_shareLinkOrToken, viewerId);
-                if (sharedResult.IsSuccess && sharedResult.Value != null)
-                {
-                    return sharedResult;
-                }
-
-                return Result<RecipeDetails>.Failure(
-                    sharedResult.Error ?? standardResult.Error ?? "Не вдалося відкрити приватний рецепт.");
+                return standardResult;
             }
-            catch (Exception ex)
+
+            if (_shareService == null || string.IsNullOrWhiteSpace(_shareLinkOrToken))
             {
-                Log.Error(ex, "Помилка завантаження рецепта {RecipeId}", _recipeId);
-                return Result<RecipeDetails>.Failure("Не вдалося відкрити рецепт. Перевірте підключення до мережі.");
+                return standardResult;
             }
+
+            var sharedResult = await _shareService.ResolveSharedRecipeLinkAsync(_shareLinkOrToken, viewerId);
+            if (sharedResult.IsSuccess && sharedResult.Value != null)
+            {
+                return sharedResult;
+            }
+
+            return Result<RecipeDetails>.Failure(
+                sharedResult.Error ?? standardResult.Error ?? "Не вдалося відкрити приватний рецепт.");
         }
 
         private async Task LoadRecipeDetailsAsync()

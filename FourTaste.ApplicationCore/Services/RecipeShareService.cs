@@ -59,6 +59,12 @@ namespace FourTaste.ApplicationCore.Services
                 isAdmin = actor?.Role == UserRole.Admin;
             }
 
+            if (!isOwner && !isAdmin)
+            {
+                _logger.Warning("Генерація посилання: користувач {UserId} не є власником рецепта {RecipeId} або адміном.", ownerUserId, recipeId);
+                return Result<string>.Failure("Ви не можете ділитися чужим рецептом.");
+            }
+
             string token = GenerateToken();
             var grant = new RecipeShareGrant
             {
