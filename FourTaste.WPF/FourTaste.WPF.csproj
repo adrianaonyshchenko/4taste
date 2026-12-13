@@ -55,14 +55,16 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Update="appsettings.json">
+    <None Remove="appsettings.json" />
+    <Content Include="appsettings.json" Condition="Exists('appsettings.json')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
+    </Content>
   </ItemGroup>
 
   <Target Name="RequireRealAppSettingsForPublish" BeforeTargets="PrepareForPublish">
     <Error Condition="!Exists('appsettings.json')" Text="Немає FourTaste.WPF/appsettings.json: без нього інсталятор не зможе підключитися до БД. Скопіюйте appsettings.example.json у appsettings.json і вкажіть рядок підключення." />
     <Error Condition="Exists('appsettings.json') And $([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/appsettings.json').Contains('ВСТАВТЕ_ПАРОЛЬ'))" Text="У appsettings.json залишилась заглушка пароля. Вкажіть справжній рядок підключення перед збіркою інсталятора." />
+    <Error Condition="Exists('appsettings.json') And '@(Content->WithMetadataValue('Identity','appsettings.json'))' == ''" Text="appsettings.json не позначений як Content у FourTaste.WPF.csproj, тому не потрапить в інсталятор. Поверніть &lt;Content Include=&quot;appsettings.json&quot;&gt;." />
   </Target>
 
 </Project>
