@@ -89,7 +89,7 @@
             <Button x:Name="HomeButton"
                     Click="HomeButton_Click"
                     Content="Головна"
-                    Style="{DynamicResource Style.Button.Primary}"
+                    Style="{DynamicResource Style.Button.Secondary}"
                     Height="40"
                     Margin="{DynamicResource Margin.ButtonGap}"/>
         </StackPanel>
