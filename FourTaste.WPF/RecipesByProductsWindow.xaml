@@ -1,7 +1,7 @@
 <Window x:Class="FourTaste.WPF.RecipesByProductsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Рецепти з моїх продуктів" Height="680" Width="850"
+        Title="Рецепти з моїх продуктів" Height="730" Width="1100"
         WindowStartupLocation="CenterOwner"
         Style="{DynamicResource Style.Dialog}"
         Background="{DynamicResource Brush.BgMain}"
