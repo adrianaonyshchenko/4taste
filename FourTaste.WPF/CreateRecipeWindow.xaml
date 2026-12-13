@@ -1,7 +1,7 @@
 <Window x:Class="FourTaste.WPF.CreateRecipeWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Створення рецепту" Height="720" Width="1000"
+        Title="Створення рецепту" Height="730" Width="1100"
         WindowStartupLocation="CenterScreen"
         Style="{DynamicResource Style.Window}"
         Loaded="Window_Loaded">
