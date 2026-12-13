@@ -159,8 +159,8 @@
                                             <Button Content="Редагувати" Style="{DynamicResource Style.Button.Secondary}"
                                                     Height="34" FontSize="13"
                                                     Margin="0,0,8,0" Click="EditReviewButton_Click"/>
-                                            <Button Content="Видалити" Style="{DynamicResource Style.Button.Secondary}"
-                                                    Foreground="#D9534F" Height="34" FontSize="13"
+                                            <Button Content="Видалити" Style="{DynamicResource Style.Button.Danger}"
+                                                    Height="34" FontSize="13"
                                                     Click="DeleteReviewButton_Click"/>
                                         </StackPanel>
 

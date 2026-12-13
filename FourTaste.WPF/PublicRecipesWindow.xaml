@@ -239,7 +239,7 @@
                            Visibility="Collapsed"/>
                 <TextBlock Text="{Binding StatusMessage}"
                            Visibility="{Binding HasStatusMessage, Converter={StaticResource BoolToVisibility}}"
-                           Foreground="#8B2E2E" FontSize="13" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Brush.Danger}" FontSize="13" FontWeight="SemiBold"
                            VerticalAlignment="Center" Margin="12,0,0,0"
                            MaxWidth="260" TextTrimming="CharacterEllipsis"/>
             </StackPanel>

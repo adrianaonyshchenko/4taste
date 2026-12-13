@@ -186,7 +186,7 @@
                         BorderThickness="{DynamicResource Border.Thickness}"
                         CornerRadius="{DynamicResource Radius.Card}"
                         Padding="{DynamicResource Padding.Card}"
-                        Margin="10,20,-10,30" Grid.RowSpan="2">
+                        Margin="0,22,0,0">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -236,9 +236,8 @@
                                                                TextWrapping="Wrap"/>
                                                     <Button Grid.Column="1"
                                                             Content="✕"
+                                                            Style="{DynamicResource Style.Button.IconFlat}"
                                                             Foreground="{DynamicResource Brush.Danger}"
-                                                            Background="Transparent"
-                                                            BorderThickness="0"
                                                             FontWeight="Bold"
                                                             Cursor="Hand"
                                                             Click="DeleteMealPlan_Click"
@@ -278,14 +277,15 @@
                         IsCancel="True"
                         Height="40"
                         Width="140"
-                        HorizontalAlignment="Left"
-                        Click="ExitButton_Click" Margin="452,20,0,-20"/>
+                        HorizontalAlignment="Right"
+                        Margin="0,12,0,0"
+                        Click="ExitButton_Click"/>
                 <Border
                         Background="{DynamicResource Brush.CardBackground}"
                         BorderBrush="{DynamicResource Brush.Border}"
                         BorderThickness="{DynamicResource Border.Thickness}"
                         CornerRadius="{DynamicResource Radius.Card}"
-                        Padding="{DynamicResource Padding.Card}" Margin="10,10,-10,0">
+                        Padding="{DynamicResource Padding.Card}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
