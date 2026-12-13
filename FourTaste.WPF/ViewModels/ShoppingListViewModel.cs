@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using FourTaste.ApplicationCore.Entities;
 using FourTaste.ApplicationCore.Interfaces;
 using FourTaste.ApplicationCore.Services;
+using Serilog;
 
 namespace FourTaste.WPF.ViewModels
 {
@@ -20,6 +21,8 @@ namespace FourTaste.WPF.ViewModels
 
         private ShoppingListItemViewModel? _selectedItem;
         private bool _isBusy;
+        private bool _isRefreshing;
+        private int _mutationVersion;
         private string? _errorMessage;
 
         public ShoppingListViewModel(int roomId, ShoppingListService shoppingListService, ICurrentUserService currentUser)
@@ -143,39 +146,38 @@ namespace FourTaste.WPF.ViewModels
 
         public RelayCommand RefreshCommand { get; }
 
-        public async Task LoadAsync()
+        public Task LoadAsync()
         {
-            IsBusy = true;
-            ErrorMessage = null;
-
-            var result = await _shoppingListService.GetByRoomIdAsync(_roomId);
-            if (result.IsFailure)
-            {
-                ErrorMessage = result.Error;
-                IsBusy = false;
-                return;
-            }
-
-            SelectedItem = null;
-            Items.Clear();
-            MergeItems(result.Value ?? new List<ShoppingListItem>());
-            IsBusy = false;
+            return RunAsync(LoadCoreAsync, "Не вдалося завантажити список покупок.");
         }
 
         public async Task RefreshAsync()
         {
-            if (_isBusy)
+            if (_isBusy || _isRefreshing)
             {
                 return;
             }
 
-            var result = await _shoppingListService.GetByRoomIdAsync(_roomId);
-            if (result.IsFailure || _isBusy)
+            _isRefreshing = true;
+            int versionAtStart = _mutationVersion;
+            try
             {
-                return;
-            }
+                var result = await _shoppingListService.GetByRoomIdAsync(_roomId);
+                if (result.IsFailure || _isBusy || versionAtStart != _mutationVersion)
+                {
+                    return;
+                }
 
-            MergeItems(result.Value ?? new List<ShoppingListItem>());
+                MergeItems(result.Value ?? new List<ShoppingListItem>());
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Не вдалося оновити список покупок кімнати {RoomId}", _roomId);
+            }
+            finally
+            {
+                _isRefreshing = false;
+            }
         }
 
         public async Task ToggleMarkAsync(ShoppingListItemViewModel? item)
@@ -185,50 +187,54 @@ namespace FourTaste.WPF.ViewModels
                 return;
             }
 
-            IsBusy = true;
-            ErrorMessage = null;
+            bool refreshNeeded = false;
+            await RunAsync(
+                async () =>
+                {
+                    string userName = _currentUser.CurrentUser?.Username ?? _currentUser.CurrentUser?.Name ?? string.Empty;
+                    var result = await _shoppingListService.ToggleMarkAsync(_roomId, item.Id, _currentUser.UserId, userName);
 
-            string userName = _currentUser.CurrentUser?.Username ?? _currentUser.CurrentUser?.Name ?? string.Empty;
-            var result = await _shoppingListService.ToggleMarkAsync(_roomId, item.Id, _currentUser.UserId, userName);
-            IsBusy = false;
+                    if (result.IsFailure)
+                    {
+                        ReportFailure(result.Error, "Не вдалося позначити продукт.");
+                        refreshNeeded = true;
+                        return;
+                    }
 
-            if (result.IsFailure)
+                    if (result.Value != null)
+                    {
+                        item.ApplyMark(result.Value);
+                        OnPropertyChanged(nameof(MarkedSummary));
+                    }
+                },
+                "Не вдалося позначити продукт.");
+
+            if (refreshNeeded)
             {
-                ErrorMessage = result.Error;
-                NotificationRequested?.Invoke(result.Error ?? "Не вдалося позначити продукт.", true);
                 await RefreshAsync();
-                return;
-            }
-
-            if (result.Value != null)
-            {
-                item.ApplyMark(result.Value);
-                OnPropertyChanged(nameof(MarkedSummary));
-                ToggleMarkCommand.RaiseCanExecuteChanged();
             }
         }
 
-        public async Task AddManualItemAsync(string productName, decimal quantity, string unit)
+        public Task AddManualItemAsync(string productName, decimal quantity, string unit)
         {
-            IsBusy = true;
-            ErrorMessage = null;
+            return RunAsync(
+                async () =>
+                {
+                    var result = await _shoppingListService.AddManualItemAsync(_roomId, productName, quantity, unit);
+                    if (result.IsFailure)
+                    {
+                        ReportFailure(result.Error, "Не вдалося додати продукт.");
+                        return;
+                    }
 
-            var result = await _shoppingListService.AddManualItemAsync(_roomId, productName, quantity, unit);
-            IsBusy = false;
-
-            if (result.IsFailure)
-            {
-                ErrorMessage = result.Error;
-                NotificationRequested?.Invoke(result.Error ?? "Не вдалося додати продукт.", true);
-                return;
-            }
-
-            if (result.Value != null)
-            {
-                var itemViewModel = new ShoppingListItemViewModel(result.Value, _currentUser.UserId);
-                Items.Add(itemViewModel);
-                SelectedItem = itemViewModel;
-            }
+                    if (result.Value != null)
+                    {
+                        var itemViewModel = new ShoppingListItemViewModel(result.Value, _currentUser.UserId);
+                        Items.Add(itemViewModel);
+                        SelectedItem = itemViewModel;
+                    }
+                },
+                "Не вдалося додати продукт.");
         }
 
         public async Task AddManualItemFromInputAsync(string productName, string quantityText, string unit)
@@ -255,78 +261,111 @@ namespace FourTaste.WPF.ViewModels
             await AddManualItemAsync(productName, quantity, unit);
         }
 
-        public async Task GenerateFromMealPlanAsync()
+        public Task GenerateFromMealPlanAsync()
         {
-            IsBusy = true;
-            ErrorMessage = null;
+            return RunAsync(
+                async () =>
+                {
+                    var result = await _shoppingListService.GenerateShoppingListFromMealPlanAsync(_roomId);
+                    if (result.IsFailure)
+                    {
+                        ReportFailure(result.Error, "Помилка генерації списку.");
+                        return;
+                    }
 
-            var result = await _shoppingListService.GenerateShoppingListFromMealPlanAsync(_roomId);
-            if (result.IsFailure)
-            {
-                ErrorMessage = result.Error;
-                IsBusy = false;
-                NotificationRequested?.Invoke(result.Error ?? "Помилка генерації списку.", true);
-                return;
-            }
+                    await LoadCoreAsync();
 
-            await LoadAsync();
-
-            if (!string.IsNullOrEmpty(result.Value))
-            {
-                NotificationRequested?.Invoke(result.Value!, false);
-            }
-            else
-            {
-                NotificationRequested?.Invoke("Список покупок успішно згенеровано зі спільного меню!", false);
-            }
+                    NotificationRequested?.Invoke(
+                        string.IsNullOrEmpty(result.Value) ? "Список покупок успішно згенеровано зі спільного меню!" : result.Value!,
+                        false);
+                },
+                "Помилка генерації списку.");
         }
 
-        public async Task ClearListAsync()
+        public Task ClearListAsync()
         {
-            IsBusy = true;
-            ErrorMessage = null;
+            return RunAsync(
+                async () =>
+                {
+                    var result = await _shoppingListService.ClearListAsync(_roomId);
+                    if (result.IsFailure)
+                    {
+                        ReportFailure(result.Error, "Не вдалося очистити список покупок.");
+                        return;
+                    }
 
-            var result = await _shoppingListService.ClearListAsync(_roomId);
+                    SelectedItem = null;
+                    Items.Clear();
+                },
+                "Не вдалося очистити список покупок.");
+        }
+
+        public Task RemoveSelectedItemAsync()
+        {
+            var itemToRemove = SelectedItem;
+            if (itemToRemove == null)
+            {
+                return Task.CompletedTask;
+            }
+
+            return RunAsync(
+                async () =>
+                {
+                    var result = await _shoppingListService.RemoveItemAsync(_roomId, itemToRemove.Id);
+                    if (result.IsFailure)
+                    {
+                        ReportFailure(result.Error, "Не вдалося видалити продукт.");
+                        return;
+                    }
+
+                    if (Equals(SelectedItem, itemToRemove))
+                    {
+                        SelectedItem = null;
+                    }
+
+                    Items.Remove(itemToRemove);
+                },
+                "Не вдалося видалити продукт.");
+        }
+
+        private async Task LoadCoreAsync()
+        {
+            var result = await _shoppingListService.GetByRoomIdAsync(_roomId);
             if (result.IsFailure)
             {
                 ErrorMessage = result.Error;
-                IsBusy = false;
-                NotificationRequested?.Invoke(result.Error ?? "Не вдалося очистити список покупок.", true);
                 return;
             }
 
             SelectedItem = null;
             Items.Clear();
-            IsBusy = false;
+            MergeItems(result.Value ?? new List<ShoppingListItem>());
         }
 
-        public async Task RemoveSelectedItemAsync()
+        private async Task RunAsync(Func<Task> operation, string failureMessage)
         {
-            if (SelectedItem == null)
-            {
-                return;
-            }
-
-            var itemToRemove = SelectedItem;
+            _mutationVersion++;
             IsBusy = true;
             ErrorMessage = null;
-
-            var result = await _shoppingListService.RemoveItemAsync(_roomId, itemToRemove.Id);
-            if (result.IsFailure)
+            try
             {
-                ErrorMessage = result.Error;
+                await operation();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Помилка операції зі списком покупок кімнати {RoomId}", _roomId);
+                ReportFailure(null, failureMessage);
+            }
+            finally
+            {
                 IsBusy = false;
-                NotificationRequested?.Invoke(result.Error ?? "Не вдалося видалити продукт.", true);
-                return;
             }
+        }
 
-            if (Equals(SelectedItem, itemToRemove))
-            {
-                SelectedItem = null;
-            }
-
-            Items.Remove(itemToRemove);
-            IsBusy = false;
+        private void ReportFailure(string? error, string fallback)
+        {
+            ErrorMessage = error ?? fallback;
+            NotificationRequested?.Invoke(error ?? fallback, true);
         }
 
         private bool CanToggleMark(ShoppingListItemViewModel? item)
