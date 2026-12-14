@@ -73,6 +73,37 @@ namespace FourTaste.Tests
         }
 
         [Fact]
+        public void FridgeWindow_InitializesSuccessfully()
+        {
+            Exception? exception = null;
+
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    EnsureApplicationResources();
+                    var fridge = new Mock<IFridgeService>();
+                    fridge.Setup(f => f.GetUserFridgeAsync(It.IsAny<int>()))
+                        .ReturnsAsync(FourTaste.ApplicationCore.Results.Result<System.Collections.Generic.List<FourTaste.ApplicationCore.Entities.UserFridgeItem>>.Success(new()));
+                    fridge.Setup(f => f.GetShoppingListAsync(It.IsAny<int>()))
+                        .ReturnsAsync(FourTaste.ApplicationCore.Results.Result<System.Collections.Generic.List<FourTaste.ApplicationCore.Entities.UserShoppingItem>>.Success(new()));
+                    var window = new FridgeWindow(fridge.Object, 1);
+                    Assert.NotNull(window);
+                }
+                catch (Exception ex)
+                {
+                    exception = ex;
+                }
+            });
+
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+
+            Assert.True(exception == null, exception?.ToString());
+        }
+
+        [Fact]
         public void PublicRecipesWindow_InitializesSuccessfully()
         {
             Exception? exception = null;
