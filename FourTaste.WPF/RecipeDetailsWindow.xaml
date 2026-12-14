@@ -475,9 +475,6 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="170"/>
                         </Grid.ColumnDefinitions>
-                        <Button Grid.Column="0" x:Name="AddToListButton" Content="Додати до списку"
-                                Style="{DynamicResource Style.Button.Secondary}" Height="44" Margin="0,0,12,0"
-                                IsEnabled="False" ToolTip="Буде доступно пізніше"/>
                         <Button Grid.Column="1" x:Name="EditRecipeButton" Content="Змінити"
                                 Style="{DynamicResource Style.Button.Secondary}" Height="44"
                                 Click="EditRecipeButton_Click"/>
