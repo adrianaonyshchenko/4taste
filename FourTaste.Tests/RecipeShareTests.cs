@@ -120,6 +120,20 @@ namespace FourTaste.Tests
         }
 
         [Fact]
+        public async Task Generate_PublicRecipe_NotOwner_ReturnsLinkAndSavesGrant()
+        {
+            _recipes
+                .Setup(r => r.GetByIdAsync(RecipeId))
+                .ReturnsAsync(new Recipe { Id = RecipeId, UserId = OwnerId, IsPublic = true });
+
+            var result = await CreateService().GeneratePrivateRecipeShareLinkAsync(RecipeId, 99, string.Empty);
+
+            Assert.True(result.IsSuccess);
+            var grant = Assert.Single(_shares.Items);
+            Assert.Equal(99, grant.OwnerUserId);
+        }
+
+        [Fact]
         public async Task Generate_Owner_ReturnsLinkWithToken_AndSavesGrantToRepository()
         {
             SetupRecipe();
@@ -606,6 +620,20 @@ namespace FourTaste.Tests
 
             Assert.Equal(expected, vm.CanShare);
             Assert.Equal(expected, CanExecute(vm.ToggleSharePanelCommand));
+        }
+
+        [Fact]
+        public void CanShare_PublicRecipe_NotOwner_IsTrue()
+        {
+            var vm = new RecipeDetailsViewModel(new RecipeScalingService(), _share.Object, _clipboard.Object);
+            vm.SetShareContext(RecipeId, 1, false);
+            vm.Initialize(
+                new Recipe { Id = RecipeId, UserId = 2, Servings = 1, IsPublic = true },
+                new List<Ingredient>(),
+                new Dictionary<int, AppliedSubstitutionDto>());
+
+            Assert.True(vm.CanShare);
+            Assert.True(CanExecute(vm.ToggleSharePanelCommand));
         }
 
         [Fact]
