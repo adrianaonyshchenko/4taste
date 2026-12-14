@@ -483,27 +483,22 @@
             </Grid>
         </Border>
 
-        <Grid Grid.Row="1" Margin="0,15,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <Button Grid.Column="0" x:Name="BackButton" Content="Назад" Click="BackButton_Click"
+        <UniformGrid Grid.Row="1" Rows="1" Margin="0,15,0,0">
+            <Button x:Name="BackButton" Content="Назад" Click="BackButton_Click"
                     IsCancel="True"
                     Style="{DynamicResource Style.Button.Secondary}" Height="44" Margin="0,0,10,0"/>
-            <Button Grid.Column="1" x:Name="ShareButton" Content="Поділитися"
+            <Button x:Name="ShareButton" Content="Поділитися"
                     Style="{DynamicResource Style.Button.Secondary}" Height="44" Margin="0,0,10,0"
                     Command="{Binding ToggleSharePanelCommand}"
+                    Visibility="{Binding CanShare, Converter={StaticResource BoolToVisibility}}"
                     ToolTip="Згенерувати посилання на приватний рецепт без публікації в каталозі"/>
-            <Button Grid.Column="2" x:Name="ReviewsButton" Content="Відгуки"
+            <Button x:Name="ReviewsButton" Content="Відгуки"
                     Style="{DynamicResource Style.Button.Secondary}" Height="44" Margin="0,0,10,0"
                     Click="ReviewsButton_Click"/>
-            <Button Grid.Column="3" x:Name="CookButton" Content="Готувати"
+            <Button x:Name="CookButton" Content="Готувати"
                     IsDefault="True"
                     Style="{DynamicResource Style.Button.Primary}" Height="44"
                     IsEnabled="True" Click="CookButton_Click"/>
-        </Grid>
+        </UniformGrid>
     </Grid>
 </Window>
