@@ -53,16 +53,16 @@ namespace FourTaste.ApplicationCore.Services
             bool isOwner = recipe.UserId == ownerUserId;
             bool isAdmin = false;
 
-            if (!isOwner)
+            if (!isOwner && !recipe.IsPublic)
             {
                 var actor = await _userRepository.GetByIdAsync(ownerUserId);
                 isAdmin = actor?.Role == UserRole.Admin;
             }
 
-            if (!isOwner && !isAdmin)
+            if (!isOwner && !isAdmin && !recipe.IsPublic)
             {
-                _logger.Warning("Генерація посилання: користувач {UserId} не є власником рецепта {RecipeId} або адміном.", ownerUserId, recipeId);
-                return Result<string>.Failure("Ви не можете ділитися чужим рецептом.");
+                _logger.Warning("Генерація посилання: користувач {UserId} не є власником приватного рецепта {RecipeId} або адміном.", ownerUserId, recipeId);
+                return Result<string>.Failure("Ділитися приватним рецептом може лише його автор.");
             }
 
             string token = GenerateToken();
